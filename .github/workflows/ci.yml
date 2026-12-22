@@ -19,6 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
   GRADLE_OPTS: -Dorg.gradle.daemon=false
 
 jobs:
@@ -27,24 +29,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK components
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" > /dev/null || true
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Use official Gradle distribution on CI
+        run: sed -i 's#https://mirrors.cloud.tencent.com/gradle/#https://services.gradle.org/distributions/#g' gradle/wrapper/gradle-wrapper.properties
+
+      - name: Install Android SDK components
+        run: |
+          SDKMANAGER="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
+          if [ -z "$SDKMANAGER" ]; then echo "::error::sdkmanager not found under $ANDROID_HOME"; exit 1; fi
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --channel=3 --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" || true
+          echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
+          echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ]; then
+            echo "::error::platforms;android-37.2 is not installed; check the canary SDK channel availability"
+          fi
 
       - name: Unit tests and lint
         run: ./gradlew :aether-ui:testDebugUnitTest :aether-ui:lintDebug :sample:lintDebug --console=plain
@@ -66,24 +77,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK components
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" > /dev/null || true
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Use official Gradle distribution on CI
+        run: sed -i 's#https://mirrors.cloud.tencent.com/gradle/#https://services.gradle.org/distributions/#g' gradle/wrapper/gradle-wrapper.properties
+
+      - name: Install Android SDK components
+        run: |
+          SDKMANAGER="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
+          if [ -z "$SDKMANAGER" ]; then echo "::error::sdkmanager not found under $ANDROID_HOME"; exit 1; fi
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --channel=3 --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" || true
+          echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
+          echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ]; then
+            echo "::error::platforms;android-37.2 is not installed; check the canary SDK channel availability"
+          fi
 
       - name: Reset baselines (manual)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_baselines }}

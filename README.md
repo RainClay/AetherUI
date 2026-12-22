@@ -611,6 +611,8 @@ AetherTheme(
 
 `gradlew` 已在索引中标记为可执行（`100755`），CI 可直接 `./gradlew`。本机 Termux 仍可用 `sh gradlew`。
 
+CI 不使用 `android-actions/setup-android`（它的默认安装会尝试已下架的 `tools` 包并失败）；改为直接使用 runner 预装的 `/usr/local/lib/android/sdk`，用 `sdkmanager --channel=3` 安装 `platforms;android-37.2` / `build-tools;37.0.0`，并在 `gradle.properties` 里设置 `android.sdk.channel=3`，让 AGP 也能按 canary 渠道补齐预览版 SDK。
+
 ---
 
 ## 14. 已知限制与下一步
