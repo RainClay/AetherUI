@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -104,6 +105,7 @@ private fun BenchHero(state: SampleUiState) {
     val colors = AetherTheme.colors
     val typography = AetherTheme.typography
     val ink = Color(0xFF101417)
+    val dark = colors.background.luminance() < 0.5f
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -136,12 +138,12 @@ private fun BenchHero(state: SampleUiState) {
                 y += step
             }
             drawCircle(
-                color = colors.primary.copy(alpha = 0.22f),
+                color = colors.primary.copy(alpha = if (dark) 0.14f else 0.22f),
                 radius = size.minDimension * 0.46f,
                 center = Offset(size.width * 0.18f, size.height * 0.24f),
             )
             drawCircle(
-                color = colors.tertiary.copy(alpha = 0.18f),
+                color = colors.tertiary.copy(alpha = if (dark) 0.12f else 0.18f),
                 radius = size.minDimension * 0.38f,
                 center = Offset(size.width * 0.88f, size.height * 0.78f),
             )
@@ -270,6 +272,7 @@ private fun DialectStrip(state: SampleUiState) {
 @Composable
 private fun BoxScope.BenchLensBackdrop() {
     val colors = AetherTheme.colors
+    val dark = colors.background.luminance() < 0.5f
     Box(
         modifier = Modifier
             .matchParentSize()
@@ -277,8 +280,8 @@ private fun BoxScope.BenchLensBackdrop() {
                 Brush.linearGradient(
                     colors = listOf(
                         Color(0xFF0E1418),
-                        colors.primary.copy(alpha = 0.55f),
-                        colors.tertiary.copy(alpha = 0.42f),
+                        colors.primary.copy(alpha = if (dark) 0.28f else 0.55f),
+                        colors.tertiary.copy(alpha = if (dark) 0.20f else 0.42f),
                     ),
                 ),
             ),

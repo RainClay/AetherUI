@@ -258,7 +258,7 @@ fun AetherSampleApp(
                 } else {
                     {
                         AetherNavigationBar(
-                            containerColor = colors.surface.copy(alpha = 0.96f),
+                            containerColor = colors.surface,
                             compact = true,
                         ) {
                             SampleTabs.forEachIndexed { index, tab ->
