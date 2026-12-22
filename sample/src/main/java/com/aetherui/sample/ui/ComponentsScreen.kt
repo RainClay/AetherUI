@@ -39,6 +39,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aetherui.components.AetherAvatar
+import com.aetherui.components.AetherBanner
+import com.aetherui.components.AetherCommandBar
+import com.aetherui.components.AetherPagination
 import com.aetherui.components.AetherButton
 import com.aetherui.components.AetherButtonVariant
 import com.aetherui.components.AetherCheckboxRow
@@ -101,6 +104,7 @@ fun ComponentsScreen(
         item(key = "sidebar") { SidebarSection(state) }
         item(key = "stepper") { StepperSection(state) }
         item(key = "skeleton") { SkeletonSection() }
+        item(key = "advanced") { AdvancedSection(state) }
         item(key = "feedback") { FeedbackSection(state) }
         item(key = "shapes") { ShapesSection() }
     }
@@ -625,7 +629,7 @@ private fun SidebarSection(state: SampleUiState) {
                 },
                 footer = {
                     AetherText(
-                        text = "v0.13.0 · 预览",
+                        text = "v0.14.0 · 预览",
                         style = typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
@@ -677,6 +681,91 @@ private fun SidebarSection(state: SampleUiState) {
                     color = colors.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AdvancedSection(state: SampleUiState) {
+    val colors = AetherTheme.colors
+    val typography = AetherTheme.typography
+    SampleSection(
+        title = "高级",
+        code = "ADVANCED",
+        subtitle = "banner / command / pager",
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (state.bannerVisible) {
+                AetherBanner(
+                    message = "新版本已就绪：加入 Banner、CommandBar 与分页组件。",
+                    severity = AetherInfoBarSeverity.Info,
+                    icon = { SampleAssetIcon(SampleIcon.Info, state.assetPack, size = 20.dp) },
+                    actionLabel = "查看",
+                    onAction = { state.snackbar.show("查看更新说明") },
+                    dismissible = true,
+                    onDismiss = { state.bannerVisible = false },
+                )
+            } else {
+                AetherText(
+                    text = "Banner 已关闭",
+                    style = typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                AetherButton(
+                    text = "重新显示 Banner",
+                    onClick = { state.bannerVisible = true },
+                    variant = AetherButtonVariant.Text,
+                )
+            }
+            AetherCommandBar(
+                title = "已选择 3 项",
+                subtitle = "批量操作",
+                navigationIcon = {
+                    AetherIconButton(
+                        onClick = {},
+                        contentDescription = "关闭选择",
+                        size = 40.dp,
+                    ) {
+                        SampleAssetIcon(SampleIcon.Close, state.assetPack)
+                    }
+                },
+                actions = {
+                    AetherIconButton(
+                        onClick = { state.snackbar.show("已标记") },
+                        contentDescription = "标记",
+                        size = 40.dp,
+                    ) {
+                        SampleAssetIcon(SampleIcon.Info, state.assetPack)
+                    }
+                    AetherIconButton(
+                        onClick = { state.snackbar.show("已删除") },
+                        contentDescription = "删除",
+                        size = 40.dp,
+                    ) {
+                        SampleAssetIcon(SampleIcon.Warning, state.assetPack)
+                    }
+                },
+                overflow = {
+                    AetherIconButton(
+                        onClick = {},
+                        contentDescription = "更多操作",
+                        size = 40.dp,
+                    ) {
+                        SampleAssetIcon(SampleIcon.Menu, state.assetPack)
+                    }
+                },
+            )
+            AetherPagination(
+                page = state.page,
+                pageCount = 8,
+                onPageChange = { state.page = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AetherText(
+                text = "当前第 ${state.page + 1} 页 / 共 8 页",
+                style = typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
     }
 }

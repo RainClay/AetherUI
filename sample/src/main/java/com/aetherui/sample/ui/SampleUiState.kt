@@ -98,6 +98,8 @@ class SampleUiState {
     var assetPack by mutableStateOf(SampleAssetPack.Material)
     var sidebarCollapsed by mutableStateOf(false)
     var stepperStep by mutableIntStateOf(1)
+    var page by mutableIntStateOf(2)
+    var bannerVisible by mutableStateOf(true)
 
     val dimensions: AetherDimensions
         get() = AetherDimensions.Default.copy(
@@ -160,6 +162,8 @@ class SampleUiState {
         assetPack = SampleAssetPack.Material
         sidebarCollapsed = false
         stepperStep = 1
+        page = 2
+        bannerVisible = true
     }
 }
 

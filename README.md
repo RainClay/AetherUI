@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/RainClay/AetherUI/actions/workflows/ci.yml/badge.svg)](https://github.com/RainClay/AetherUI/actions/workflows/ci.yml)
 
-一个参考 **WinUI (Fluent)**、**Material Design 3** 与 **Miuix (HyperOS)** 的 Android Jetpack Compose UI 库。v0.13.0 提供 HCT 色阶驱动的主题令牌、20 余个可组合组件，以及一个可直接安装的示例 App。
+一个参考 **WinUI (Fluent)**、**Material Design 3** 与 **Miuix (HyperOS)** 的 Android Jetpack Compose UI 库。v0.14.0 提供 HCT 色阶驱动的主题令牌、20 余个可组合组件，以及一个可直接安装的示例 App。
 
 > 假设：目标平台为 Android 单平台、Kotlin + Jetpack Compose、`minSdk 24`、`compileSdk 37.2`；库本身不依赖 Material 组件，Material 3 只作为设计参考。
 
@@ -108,6 +108,7 @@ aether-ui/
       AetherExpander.kt      # 展开面板：spring 高度 + 同步箭头
       AetherSkeleton.kt      # 骨架屏占位
       AetherStepper.kt       # 横向/纵向步骤指示
+      AetherAdvanced.kt      # Banner / CommandBar / Pagination
       AetherSidebar.kt       # 常驻/可折叠侧边栏 + section/item/header
       AetherAvatar.kt        # 圆形头像（图片或首字母）
       AetherSwitch.kt        # Switch / SwitchRow
@@ -169,7 +170,7 @@ dependencies {
 }
 ```
 
-如果要把库发布到 Maven，自行应用 `maven-publish` 并配置 publication 即可；库的 group/version 已设为 `com.aetherui:aether-ui:0.13.0`。
+如果要把库发布到 Maven，自行应用 `maven-publish` 并配置 publication 即可；库的 group/version 已设为 `com.aetherui:aether-ui:0.14.0`。
 
 ### 4.2 最小页面
 
@@ -302,6 +303,7 @@ AetherTheme.contentColor
 | 内容 | `AetherAvatar` | 圆形头像；图片裁切或首字母 |
 | 内容 | `AetherSkeleton` | 加载占位；shimmer 或静态 |
 | 内容 | `AetherStepper` | 步骤指示；横向/纵向、可点击、自定义状态语义 |
+| 高级 | `AetherBanner` / `AetherCommandBar` / `AetherPagination` | 页级提示、批量操作条、分页 |
 | 导航 | `AetherNavigationDrawer` + `AetherNavigationDrawerItem` | 模态抽屉；`floating` 浮动面板；scrim、滑入/滑出、48dp 行 |
 | 导航 | `AetherSidebar` / `AetherSidebarHeader` / `AetherSidebarSection` / `AetherSidebarItem` | 常驻侧边栏；宽 264dp、折叠 76dp、宽度 spring 动画；item 44dp |
 | 内容 | `AetherAvatar` | 圆形头像；图片裁切或首字母；40dp 默认 |
@@ -490,7 +492,7 @@ AetherTheme(
 - 窄屏底部导航 / 宽屏（≥720dp）可折叠常驻侧边栏 / 超宽屏（≥1100dp）右侧测量栏；
 - 明暗模式（跟随系统 / 浅色 / 深色）、5 个种子色、3 档对比度、4 种配色风格；
 - 动态取色开关（壁纸主色种子；设备读不到时禁用并说明原因）；
-- 标本页：深色光学台 + 液态玻璃透镜、三种方言形状对照，以及 SearchBar、TextField、开关、复选框、滑块、分段控件、Chip、TabRow、DropdownMenu、Tooltip、Expander、Stepper、Skeleton、InfoBar、进度条、对话框、底部抽屉、Snackbar、DatePicker/TimePicker 入口；
+- 标本页：深色光学台 + 液态玻璃透镜、三种方言形状对照，以及 SearchBar、TextField、开关、复选框、滑块、分段控件、Chip、TabRow、DropdownMenu、Tooltip、Expander、Stepper、Skeleton、Banner、CommandBar、Pagination、InfoBar、进度条、对话框、底部抽屉、Snackbar、DatePicker/TimePicker 入口；
 - 校准页：「实时调参」可动态调底栏高度/底部间距、导航指示器、按钮高度、玻璃折射高度/折射量、深度、色散、Google Sans，以及素材包/按钮图标。
 - 校准页：主要风格、明暗、种子色、壁纸动态色、对比度、配色风格、组件偏好，以及当前令牌读数。
 - 顶栏切换明暗；FAB 新增示例项并可 Snackbar 撤销；
@@ -525,7 +527,7 @@ AetherTheme(
 
 | 项 | 版本 / 结果 |
 | --- | --- |
-| 库版本 | 0.13.0 |
+| 库版本 | 0.14.0 |
 | Gradle | 9.9.4 |
 | Android Gradle Plugin | 9.5.3（内置 Kotlin） |
 | Kotlin | 2.5.0 |
