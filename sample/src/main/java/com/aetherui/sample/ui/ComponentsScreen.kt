@@ -7,16 +7,23 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,14 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aetherui.components.AetherAcrylicCard
-import com.aetherui.components.AetherBadge
+import com.aetherui.components.AetherAvatar
 import com.aetherui.components.AetherButton
 import com.aetherui.components.AetherButtonVariant
 import com.aetherui.components.AetherCheckboxRow
-import com.aetherui.components.AetherChip
 import com.aetherui.components.AetherDropdownMenu
 import com.aetherui.components.AetherDropdownMenuItem
 import com.aetherui.components.AetherDropdownMenuDivider
@@ -43,11 +49,16 @@ import com.aetherui.components.AetherCircularProgressIndicator
 import com.aetherui.foundation.AetherIcon
 import com.aetherui.components.AetherIconButton
 import com.aetherui.components.AetherInfoBar
+import com.aetherui.components.AetherLiquidGlassPanel
 import com.aetherui.components.AetherInfoBarSeverity
 import com.aetherui.components.AetherLinearProgressIndicator
 import com.aetherui.components.AetherSegmentedControl
 import com.aetherui.components.AetherTabRow
 import com.aetherui.components.AetherSettingsDivider
+import com.aetherui.components.AetherSidebar
+import com.aetherui.components.AetherSidebarHeader
+import com.aetherui.components.AetherSidebarItem
+import com.aetherui.components.AetherSidebarSection
 import com.aetherui.components.AetherSlider
 import com.aetherui.components.AetherSearchBar
 import com.aetherui.components.AetherSelectionBar
@@ -59,8 +70,6 @@ import com.aetherui.foundation.AetherText
 import com.aetherui.theme.AetherMotion
 import com.aetherui.theme.AetherTheme
 import kotlin.math.roundToInt
-
-private val HeroTags = listOf("Squircle", "Mica", "Tonal")
 
 @Composable
 fun ComponentsScreen(
@@ -76,70 +85,225 @@ fun ComponentsScreen(
             top = topPadding + 12.dp,
             bottom = bottomPadding + 88.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item(key = "hero") { HeroCard(state) }
+        item(key = "hero") { BenchHero(state) }
+        item(key = "dialects") { DialectStrip(state) }
         item(key = "buttons") { ButtonsSection(state) }
         item(key = "inputs") { InputsSection(state) }
         item(key = "controls") { ControlsSection(state) }
         item(key = "navigation") { NavigationSection(state) }
+        item(key = "sidebar") { SidebarSection(state) }
         item(key = "feedback") { FeedbackSection(state) }
         item(key = "shapes") { ShapesSection() }
     }
 }
 
 @Composable
-private fun HeroCard(state: SampleUiState) {
+private fun BenchHero(state: SampleUiState) {
     val colors = AetherTheme.colors
     val typography = AetherTheme.typography
-    AetherAcrylicCard(
+    val ink = Color(0xFF101417)
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        contentPadding = PaddingValues(20.dp),
+            .padding(horizontal = 16.dp)
+            .height(370.dp)
+            .clip(AetherTheme.shapes.large)
+            .background(ink)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), AetherTheme.shapes.large),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(AetherTheme.shapes.card)
-                    .background(colors.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                AetherIcon(
-                    imageVector = SampleIcons.Layers,
-                    contentDescription = null,
-                    tint = colors.onPrimary,
-                    size = 24.dp,
+        Canvas(Modifier.matchParentSize()) {
+            val step = 24.dp.toPx()
+            var x = 0f
+            while (x <= size.width) {
+                drawLine(
+                    color = Color.White.copy(alpha = 0.06f),
+                    start = Offset(x, 0f),
+                    end = Offset(x, size.height),
+                    strokeWidth = 1f,
                 )
+                x += step
             }
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                AetherText(text = "AetherUI", style = typography.headlineSmall)
+            var y = 0f
+            while (y <= size.height) {
+                drawLine(
+                    color = Color.White.copy(alpha = 0.06f),
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1f,
+                )
+                y += step
+            }
+            drawCircle(
+                color = colors.primary.copy(alpha = 0.22f),
+                radius = size.minDimension * 0.46f,
+                center = Offset(size.width * 0.18f, size.height * 0.24f),
+            )
+            drawCircle(
+                color = colors.tertiary.copy(alpha = 0.18f),
+                radius = size.minDimension * 0.38f,
+                center = Offset(size.width * 0.88f, size.height * 0.78f),
+            )
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        colors.primary.copy(alpha = 0.14f),
+                        colors.tertiary.copy(alpha = 0.12f),
+                        Color.Transparent,
+                    ),
+                    start = Offset(0f, size.height * 0.15f),
+                    end = Offset(size.width, size.height * 0.85f),
+                ),
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(20.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 AetherText(
-                    text = "WinUI × Material 3 × Miuix",
-                    style = typography.labelLarge,
-                    color = colors.primary,
+                    text = "SPECIMEN 00",
+                    style = typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    color = Color.White.copy(alpha = 0.55f),
+                )
+                Spacer(Modifier.weight(1f))
+                AetherText(
+                    text = "SURFACE",
+                    style = typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    color = Color.White.copy(alpha = 0.55f),
                 )
             }
-            if (state.sampleItems > 0) {
-                AetherBadge(count = state.sampleItems)
+            Spacer(Modifier.weight(1f))
+            AetherText(text = "AetherUI", style = typography.displaySmall, color = Color.White)
+            Spacer(Modifier.height(6.dp))
+            AetherText(
+                text = "三套语法，一张标本台。",
+                style = typography.titleMedium,
+                color = Color.White.copy(alpha = 0.82f),
+            )
+            Spacer(Modifier.height(4.dp))
+            AetherText(
+                text = "WinUI / Material 3 / Miuix",
+                style = typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                color = Color.White.copy(alpha = 0.55f),
+            )
+            Spacer(Modifier.height(16.dp))
+            AetherLiquidGlassPanel(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(132.dp),
+                backdrop = { BenchLensBackdrop() },
+                refractionHeight = state.glassRefractionHeight.dp,
+                refractionAmount = state.glassRefractionAmount.dp,
+                depthEffect = state.glassDepth,
+                chromaticAberration = state.glassChromatic,
+                contentPadding = PaddingValues(16.dp),
+            ) {
+                AetherText(text = "Liquid Glass", style = typography.titleLarge, color = Color.White)
+                Spacer(Modifier.height(4.dp))
+                AetherText(
+                    text = "refraction ${state.glassRefractionHeight.roundToInt()} / ${state.glassRefractionAmount.roundToInt()} dp",
+                    style = typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    color = Color.White.copy(alpha = 0.72f),
+                )
             }
         }
-        Spacer(Modifier.height(16.dp))
-        AetherText(
-            text = "一套由种子色驱动的 Compose 组件库：Mica 渐变背景、squircle 形状、分组设置卡、MD3 色阶与状态层。",
-            style = typography.bodyMedium,
-            color = colors.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HeroTags.forEach { tag ->
-                AetherChip(
-                    label = tag,
-                    selected = tag in state.selectedTags,
-                    onClick = { state.toggleTag(tag) },
+    }
+}
+
+@Composable
+private fun DialectStrip(state: SampleUiState) {
+    val colors = AetherTheme.colors
+    SampleSection(
+        title = "三种方言",
+        code = "DIALECT",
+        subtitle = "r 4 / 20 / 28",
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SampleStyles.forEachIndexed { index, dialect ->
+                val itemModifier = Modifier.weight(1f)
+                AetherTheme(colors = colors, style = dialect) {
+                    val nested = AetherTheme.colors
+                    Column(modifier = itemModifier) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(46.dp)
+                                .clip(AetherTheme.shapes.large)
+                                .background(
+                                    when (index) {
+                                        0 -> nested.primary
+                                        1 -> nested.secondary
+                                        else -> nested.tertiary
+                                    },
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = colors.outlineVariant.copy(alpha = 0.5f),
+                                    shape = AetherTheme.shapes.large,
+                                ),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        AetherText(
+                            text = SampleStyleLabels[index],
+                            style = AetherTheme.typography.titleSmall,
+                        )
+                        AetherText(
+                            text = when (index) {
+                                0 -> "r 4dp"
+                                1 -> "r 20dp"
+                                else -> "r 28dp"
+                            },
+                            style = AetherTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.BenchLensBackdrop() {
+    val colors = AetherTheme.colors
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF0E1418),
+                        colors.primary.copy(alpha = 0.55f),
+                        colors.tertiary.copy(alpha = 0.42f),
+                    ),
+                ),
+            ),
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            val step = 22.dp.toPx()
+            var x = 0f
+            while (x <= size.width) {
+                drawLine(
+                    color = Color.White.copy(alpha = 0.10f),
+                    start = Offset(x, 0f),
+                    end = Offset(x, size.height),
+                    strokeWidth = 1f,
                 )
+                x += step
+            }
+            var y = 0f
+            while (y <= size.height) {
+                drawLine(
+                    color = Color.White.copy(alpha = 0.10f),
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1f,
+                )
+                y += step
             }
         }
     }
@@ -148,14 +312,21 @@ private fun HeroCard(state: SampleUiState) {
 @Composable
 private fun ButtonsSection(state: SampleUiState) {
     SampleSection(
-        title = "按钮",
-        subtitle = "Primary · Tonal · Outline · Text · Destructive",
+        title = "动作",
+        code = "ACTION",
+        subtitle = "h 40 / r 20",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AetherButton(
                     text = "主要",
                     onClick = { state.snackbar.show("点击了主要按钮") },
+                    leadingIcon = when (state.buttonIconIndex) {
+                        1 -> { { SampleAssetIcon(SampleIcon.Grid, state.assetPack, size = 18.dp) } }
+                        2 -> { { SampleAssetIcon(SampleIcon.Palette, state.assetPack, size = 18.dp) } }
+                        3 -> { { SampleAssetIcon(SampleIcon.Info, state.assetPack, size = 18.dp) } }
+                        else -> null
+                    },
                 )
                 AetherButton(
                     text = "次要",
@@ -193,7 +364,8 @@ private fun ButtonsSection(state: SampleUiState) {
 private fun InputsSection(state: SampleUiState) {
     SampleSection(
         title = "输入",
-        subtitle = "SearchBar · TextField",
+        code = "INPUT",
+        subtitle = "h 56 / r 28",
         contentPadding = PaddingValues(16.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -231,7 +403,8 @@ private fun ControlsSection(state: SampleUiState) {
     val typography = AetherTheme.typography
     SampleSection(
         title = "选择控件",
-        subtitle = "Switch · Checkbox · Slider · Segmented",
+        code = "CONTROL",
+        subtitle = "rows 44 / r full",
         contentPadding = PaddingValues(vertical = 4.dp),
     ) {
         AetherSwitchRow(
@@ -306,7 +479,8 @@ private fun NavigationSection(state: SampleUiState) {
     )
     SampleSection(
         title = "导航与展开",
-        subtitle = "TabRow · DropdownMenu · Expander",
+        code = "NAV",
+        subtitle = "bar 76 / rail 80",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             AetherTabRow(
@@ -407,12 +581,105 @@ private fun NavigationSection(state: SampleUiState) {
 }
 
 @Composable
+private fun SidebarSection(state: SampleUiState) {
+    val colors = AetherTheme.colors
+    val typography = AetherTheme.typography
+    SampleSection(
+        title = "侧边栏",
+        code = "SIDEBAR",
+        subtitle = "w 264 / 76",
+        contentPadding = PaddingValues(12.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(300.dp)
+                .clip(AetherTheme.shapes.card)
+                .background(colors.surfaceContainerLow),
+        ) {
+            AetherSidebar(
+                width = 220.dp,
+                containerColor = colors.surfaceContainerHigh,
+                header = {
+                    AetherSidebarHeader(
+                        title = "工作区",
+                        subtitle = "AetherUI",
+                        leadingIcon = {
+                            AetherAvatar(
+                                initials = "AE",
+                                size = 32.dp,
+                                containerColor = colors.primary,
+                                contentColor = colors.onPrimary,
+                            )
+                        },
+                    )
+                },
+                footer = {
+                    AetherText(
+                        text = "v0.12.1 · 预览",
+                        style = typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
+                    )
+                },
+            ) {
+                AetherSidebarSection(title = "导航") {
+                    AetherSidebarItem(
+                        selected = true,
+                        onClick = {},
+                        icon = { SampleAssetIcon(SampleIcon.Grid, state.assetPack, size = 20.dp) },
+                        label = "组件",
+                    )
+                    AetherSidebarItem(
+                        selected = false,
+                        onClick = {},
+                        icon = { SampleAssetIcon(SampleIcon.Palette, state.assetPack, size = 20.dp) },
+                        label = "外观",
+                    )
+                    AetherSidebarItem(
+                        selected = false,
+                        onClick = {},
+                        icon = { SampleAssetIcon(SampleIcon.Info, state.assetPack, size = 20.dp) },
+                        label = "关于",
+                    )
+                }
+                AetherSidebarSection(title = "工具") {
+                    AetherSidebarItem(
+                        selected = false,
+                        onClick = {},
+                        icon = { SampleAssetIcon(SampleIcon.Search, state.assetPack, size = 20.dp) },
+                        label = "搜索",
+                        supportingText = "命令面板",
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                AetherText(text = "内容区", style = typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                AetherText(
+                    text = "侧边栏是常驻布局组件；窄屏仍使用模态 Drawer。",
+                    style = typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun FeedbackSection(state: SampleUiState) {
     val colors = AetherTheme.colors
     val typography = AetherTheme.typography
     SampleSection(
         title = "反馈",
-        subtitle = "InfoBar · Tooltip · Dialog · Sheet · Snackbar",
+        code = "FEEDBACK",
+        subtitle = "snack / info / progress",
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             AetherInfoBar(
@@ -520,7 +787,8 @@ private fun ShapesSection() {
     val colors = AetherTheme.colors
     SampleSection(
         title = "形状",
-        subtitle = "4dp · Squircle · Pill",
+        code = "SHAPE",
+        subtitle = "4 / 20 / full",
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

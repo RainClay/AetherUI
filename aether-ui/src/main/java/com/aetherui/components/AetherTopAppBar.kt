@@ -26,7 +26,6 @@ import com.aetherui.foundation.AetherHorizontalDivider
 import com.aetherui.foundation.AetherSurface
 import com.aetherui.foundation.AetherText
 import com.aetherui.theme.AetherMotion
-import com.aetherui.theme.AetherSizes
 import com.aetherui.theme.AetherStyleDefaults
 import com.aetherui.theme.AetherTheme
 import com.aetherui.theme.LocalAetherContentColor
@@ -118,12 +117,13 @@ private fun TopBarContent(
     contentColor: Color,
 ) {
     val typography = AetherTheme.typography
+    val dimensions = AetherTheme.dimensions
     Column(modifier = Modifier.fillMaxWidth()) {
     if (largeTitle) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(AetherSizes.largeTopAppBarHeaderHeight)
+                .height(dimensions.largeTopAppBarHeaderHeight)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -170,7 +170,7 @@ private fun TopBarContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(AetherSizes.topAppBarHeight)
+                .height(dimensions.topAppBarHeight)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -15,6 +15,7 @@ val LocalAetherColors = staticCompositionLocalOf {
 val LocalAetherTypography = staticCompositionLocalOf { AetherTypography.Default }
 val LocalAetherShapes = staticCompositionLocalOf { AetherShapes.Default }
 val LocalAetherStyle = staticCompositionLocalOf { AetherStyle.Miuix }
+val LocalAetherDimensions = staticCompositionLocalOf { AetherDimensions.Default }
 
 /**
  * Content color inherited by text and icons. AetherUI keeps its own local instead of
@@ -46,6 +47,7 @@ fun AetherTheme(
     colors: AetherColorScheme? = null,
     typography: AetherTypography = AetherTypography.forStyle(style),
     shapes: AetherShapes = AetherShapes.forStyle(style),
+    dimensions: AetherDimensions = AetherDimensions.Default,
     content: @Composable () -> Unit,
 ) {
     val resolvedColors = colors ?: remember(seedColor, darkTheme, contrastLevel, variant) {
@@ -56,6 +58,7 @@ fun AetherTheme(
         LocalAetherTypography provides typography,
         LocalAetherShapes provides shapes,
         LocalAetherStyle provides style,
+        LocalAetherDimensions provides dimensions,
         LocalAetherContentColor provides resolvedColors.onBackground,
         content = content,
     )
@@ -74,6 +77,9 @@ object AetherTheme {
 
     val style: AetherStyle
         @Composable @ReadOnlyComposable get() = LocalAetherStyle.current
+
+    val dimensions: AetherDimensions
+        @Composable @ReadOnlyComposable get() = LocalAetherDimensions.current
 
     val contentColor: Color
         @Composable @ReadOnlyComposable get() = LocalAetherContentColor.current

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,12 +30,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aetherui.foundation.AetherSurface
 import com.aetherui.foundation.AetherText
+import com.aetherui.theme.AetherDimensions
 import com.aetherui.theme.AetherMotion
 import com.aetherui.theme.AetherStyleDefaults
-import com.aetherui.theme.AetherSizes
 import com.aetherui.theme.AetherTheme
 import com.aetherui.theme.LocalAetherContentColor
 
@@ -45,6 +47,8 @@ import com.aetherui.theme.LocalAetherContentColor
  * With [compact] = true the bar becomes a centered floating pill with 16dp side margins
  * and a 420dp maximum width. In that mode [showTopDivider] is ignored.
  */
+private val LocalNavigationBarHeight = compositionLocalOf { AetherDimensions.Default.navigationBarHeight }
+
 @Composable
 fun AetherNavigationBar(
     modifier: Modifier = Modifier,
@@ -52,15 +56,18 @@ fun AetherNavigationBar(
     contentColor: Color = AetherTheme.colors.onSurface,
     showTopDivider: Boolean = false,
     compact: Boolean = false,
+    height: Dp = AetherTheme.dimensions.navigationBarHeight,
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = AetherStyleDefaults.navigationBarShape()
+    val dimensions = AetherTheme.dimensions
     if (compact) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(bottom = dimensions.navigationBarBottomGap),
             contentAlignment = Alignment.Center,
         ) {
             AetherSurface(
@@ -74,12 +81,15 @@ fun AetherNavigationBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(AetherSizes.navigationBarHeight)
+                        .height(height)
                         .padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically,
-                    content = content,
-                )
+                ) {
+                    CompositionLocalProvider(LocalNavigationBarHeight provides height) {
+                        content()
+                    }
+                }
             }
         }
     } else {
@@ -92,12 +102,15 @@ fun AetherNavigationBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(AetherSizes.navigationBarHeight)
+                    .height(height)
                     .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalNavigationBarHeight provides height) {
+                    content()
+                }
+            }
             if (showTopDivider) {
                 Box(
                     modifier = Modifier
@@ -123,6 +136,7 @@ fun RowScope.AetherNavigationBarItem(
 ) {
     val colors = AetherTheme.colors
     val typography = AetherTheme.typography
+    val dimensions = AetherTheme.dimensions
     val focusManager = LocalFocusManager.current
     val indicatorColor by animateColorAsState(
         targetValue = if (selected) colors.secondaryContainer else Color.Transparent,
@@ -142,7 +156,7 @@ fun RowScope.AetherNavigationBarItem(
     AetherSurface(
         modifier = modifier
             .weight(1f)
-            .height(64.dp),
+            .height(LocalNavigationBarHeight.current),
         shape = AetherTheme.shapes.large,
         color = Color.Transparent,
         contentColor = labelColor,
@@ -158,15 +172,18 @@ fun RowScope.AetherNavigationBarItem(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 8.dp, bottom = 6.dp),
+                .padding(
+                    top = dimensions.navigationBarItemTopPadding,
+                    bottom = dimensions.navigationBarItemBottomPadding,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Box(
                     modifier = Modifier
-                        .width(64.dp)
-                        .height(32.dp)
+                        .width(dimensions.navigationBarIndicatorWidth)
+                        .height(dimensions.navigationBarIndicatorHeight)
                         .clip(AetherStyleDefaults.navIndicatorShape())
                         .background(indicatorColor),
                     contentAlignment = Alignment.Center,
@@ -187,7 +204,7 @@ fun RowScope.AetherNavigationBarItem(
                     }
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(dimensions.navigationBarIconLabelSpacing))
             AetherText(
                 text = label,
                 style = typography.labelMedium,
@@ -212,7 +229,7 @@ fun AetherNavigationRail(
 ) {
     Column(
         modifier = modifier
-            .width(AetherSizes.navigationRailWidth)
+            .width(AetherTheme.dimensions.navigationRailWidth)
             .fillMaxHeight()
             .background(containerColor)
             .navigationBarsPadding()

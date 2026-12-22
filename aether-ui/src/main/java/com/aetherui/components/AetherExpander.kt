@@ -2,6 +2,8 @@ package com.aetherui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -58,7 +60,7 @@ fun AetherExpander(
     val typography = AetherTheme.typography
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 90f else 0f,
-        animationSpec = tween(360, easing = AetherMotion.EmphasizedEasing),
+        animationSpec = AetherMotion.emphasized(),
         label = "expanderChevron",
     )
     AetherSurface(
@@ -88,7 +90,7 @@ fun AetherExpander(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 56.dp)
+                        .heightIn(min = AetherTheme.dimensions.listRowMinHeight)
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -121,11 +123,17 @@ fun AetherExpander(
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically(
-                    animationSpec = tween(420, easing = AetherMotion.EmphasizedEasing),
-                ) + fadeIn(animationSpec = tween(260, easing = AetherMotion.StandardEasing)),
+                    animationSpec = spring(dampingRatio = 0.86f, stiffness = 180f),
+                    expandFrom = Alignment.Top,
+                ) + fadeIn(
+                    animationSpec = tween(220, easing = LinearOutSlowInEasing),
+                ),
                 exit = shrinkVertically(
-                    animationSpec = tween(320, easing = AetherMotion.ExitEasing),
-                ) + fadeOut(animationSpec = tween(200, easing = AetherMotion.ExitEasing)),
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 220f),
+                    shrinkTowards = Alignment.Top,
+                ) + fadeOut(
+                    animationSpec = tween(170, easing = AetherMotion.ExitEasing),
+                ),
             ) {
                 Column(
                     modifier = Modifier

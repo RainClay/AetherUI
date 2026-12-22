@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.aetherui.foundation.AetherSurface
 import com.aetherui.foundation.AetherText
 import com.aetherui.theme.AetherMotion
-import com.aetherui.theme.AetherSizes
 import com.aetherui.theme.AetherTheme
 
 @Composable
@@ -48,6 +47,7 @@ private fun AetherSwitchVisual(
     modifier: Modifier = Modifier,
 ) {
     val colors = AetherTheme.colors
+    val dimensions = AetherTheme.dimensions
     val trackColor by animateColorAsState(
         targetValue = if (checked) colors.primary else colors.surfaceContainerHighest,
         animationSpec = AetherMotion.standard(),
@@ -69,13 +69,13 @@ private fun AetherSwitchVisual(
         label = "switchThumbBorder",
     )
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 24.dp else 4.dp,
+        targetValue = if (checked) dimensions.switchWidth - dimensions.switchThumb - 4.dp else 4.dp,
         animationSpec = AetherMotion.emphasized(),
         label = "switchThumbOffset",
     )
     Box(
         modifier = modifier
-            .size(AetherSizes.switchWidth, AetherSizes.switchHeight)
+            .size(dimensions.switchWidth, dimensions.switchHeight)
             .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
             .clip(AetherTheme.shapes.full)
             .background(trackColor)
@@ -85,7 +85,7 @@ private fun AetherSwitchVisual(
             modifier = Modifier
                 .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                 .align(Alignment.CenterStart)
-                .size(AetherSizes.switchThumb)
+                .size(dimensions.switchThumb)
                 .clip(CircleShape)
                 .background(thumbColor)
                 .border(1.dp, thumbBorderColor, CircleShape),
@@ -104,6 +104,7 @@ fun AetherSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val dimensions = AetherTheme.dimensions
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -113,7 +114,7 @@ fun AetherSwitch(
     )
     Box(
         modifier = modifier
-            .size(AetherSizes.switchWidth, AetherSizes.switchHeight)
+            .size(dimensions.switchWidth, dimensions.switchHeight)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -162,7 +163,7 @@ fun AetherSwitchRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
+                .heightIn(min = AetherTheme.dimensions.listRowMinHeight)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

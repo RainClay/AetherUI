@@ -1,8 +1,17 @@
 package com.aetherui.foundation
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -99,6 +108,99 @@ fun Modifier.aetherAcrylic(
         .border(
             width = 1.dp,
             brush = Brush.verticalGradient(listOf(topBorder, bottomBorder)),
+            shape = shape,
+        )
+}
+
+
+/**
+ * Liquid-glass surface: translucent tint, a soft moving specular highlight, a bottom
+ * lens shadow and a bright optical edge. It is a self-contained optical effect (no
+ * backdrop sampling), so it works on every Android version. Combine it with a colorful
+ * backdrop or with Haze at the app level if you also want real background blur.
+ */
+@Composable
+fun Modifier.aetherLiquidGlass(
+    shape: Shape = AetherTheme.shapes.card,
+    tint: Color = AetherTheme.colors.surface,
+    intensity: Float = 1f,
+    animated: Boolean = true,
+): Modifier {
+    val colors = AetherTheme.colors
+    val dark = colors.background.luminance() < 0.5f
+    val strength = intensity.coerceIn(0f, 1.5f)
+    val tintAlpha = tint.alpha.coerceIn(0f, 1f)
+    val transition = rememberInfiniteTransition(label = "liquidGlass")
+    val sheen: State<Float> = if (animated) {
+        transition.animateFloat(
+            initialValue = 0.12f,
+            targetValue = 0.88f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(4600, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "liquidGlassSheen",
+        )
+    } else {
+        remember { mutableStateOf(0.35f) }
+    }
+    val topAlpha = (if (dark) 0.14f else 0.22f) * strength * tintAlpha
+    val bottomAlpha = (if (dark) 0.05f else 0.06f) * strength * tintAlpha
+    val highlightAlpha = (if (dark) 0.22f else 0.34f) * strength
+    val edgeAlpha = (if (dark) 0.55f else 0.85f) * strength
+
+    return this
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    tint.copy(alpha = topAlpha),
+                    tint.copy(alpha = bottomAlpha),
+                ),
+            ),
+        )
+        .drawBehind {
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = highlightAlpha),
+                        Color.Transparent,
+                    ),
+                    center = Offset(size.width * sheen.value, -size.height * 0.18f),
+                    radius = size.width * 0.95f,
+                ),
+            )
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        Color.White.copy(alpha = 0.14f * strength),
+                        Color.Transparent,
+                    ),
+                    start = Offset(size.width * (sheen.value - 0.55f), 0f),
+                    end = Offset(size.width * (sheen.value + 0.15f), size.height),
+                ),
+            )
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        Color.Black.copy(alpha = 0.06f * strength),
+                    ),
+                    startY = size.height * 0.62f,
+                    endY = size.height,
+                ),
+            )
+        }
+        .border(
+            width = 1.dp,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = edgeAlpha),
+                    Color.White.copy(alpha = 0.08f),
+                    Color.White.copy(alpha = edgeAlpha * 0.62f),
+                ),
+            ),
             shape = shape,
         )
 }

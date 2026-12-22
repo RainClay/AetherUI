@@ -13,6 +13,8 @@ import com.aetherui.components.AetherSnackbarHostState
 import com.aetherui.theme.AetherColorVariant
 import com.aetherui.theme.AetherStyle
 import com.aetherui.theme.AetherContrastLevel
+import com.aetherui.theme.AetherDimensions
+import androidx.compose.ui.unit.dp
 
 data class SampleSeed(
     val name: String,
@@ -21,7 +23,8 @@ data class SampleSeed(
 )
 
 val SampleSeeds = listOf(
-    SampleSeed("Fluent 蓝", "默认种子色，接近 WinUI 强调色", Color(0xFF2F6BFF)),
+    SampleSeed("铜绿", "标本台默认：氧化铜绿，接近光学仪器外壳", Color(0xFF2F6F68)),
+    SampleSeed("Fluent 蓝", "WinUI 强调色，偏工程蓝", Color(0xFF2F6BFF)),
     SampleSeed("松石青", "冷静、偏工具感的青绿色", Color(0xFF00897B)),
     SampleSeed("曜石橙", "高饱和暖色，适合内容型应用", Color(0xFFE86A33)),
     SampleSeed("暮光紫", "介于 MD3 默认紫与霓虹紫之间", Color(0xFF7C4DFF)),
@@ -81,6 +84,28 @@ class SampleUiState {
     var topBarBlur by mutableStateOf(false)
     var styleIndex by mutableIntStateOf(2)
 
+    // Live tuning values (sample only).
+    var navHeight by mutableFloatStateOf(76f)
+    var navBottomGap by mutableFloatStateOf(12f)
+    var navIndicatorHeight by mutableFloatStateOf(32f)
+    var buttonHeightMedium by mutableFloatStateOf(40f)
+    var glassRefractionHeight by mutableFloatStateOf(12f)
+    var glassRefractionAmount by mutableFloatStateOf(18f)
+    var glassDepth by mutableStateOf(true)
+    var glassChromatic by mutableStateOf(true)
+    var useGoogleSans by mutableStateOf(true)
+    var buttonIconIndex by mutableIntStateOf(0)
+    var assetPack by mutableStateOf(SampleAssetPack.Material)
+    var sidebarCollapsed by mutableStateOf(false)
+
+    val dimensions: AetherDimensions
+        get() = AetherDimensions.Default.copy(
+            navigationBarHeight = navHeight.dp,
+            navigationBarBottomGap = navBottomGap.dp,
+            navigationBarIndicatorHeight = navIndicatorHeight.dp,
+            buttonHeightMedium = buttonHeightMedium.dp,
+        )
+
     val snackbar = AetherSnackbarHostState()
 
     val seed: Color
@@ -121,6 +146,18 @@ class SampleUiState {
         selectedTime = AetherTime(9, 30)
         topBarBlur = false
         styleIndex = 2
+        navHeight = 76f
+        navBottomGap = 12f
+        navIndicatorHeight = 32f
+        buttonHeightMedium = 40f
+        glassRefractionHeight = 12f
+        glassRefractionAmount = 18f
+        glassDepth = true
+        glassChromatic = true
+        useGoogleSans = true
+        buttonIconIndex = 0
+        assetPack = SampleAssetPack.Material
+        sidebarCollapsed = false
     }
 }
 

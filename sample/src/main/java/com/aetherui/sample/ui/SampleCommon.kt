@@ -1,5 +1,6 @@
 package com.aetherui.sample.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,20 +20,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.aetherui.components.AetherAcrylicCard
+import com.aetherui.foundation.AetherSurface
 import com.aetherui.foundation.AetherText
 import com.aetherui.theme.AetherTheme
 
 /**
- * Section header + acrylic card, using the 12dp gutter / 16dp text indent recipe.
- * Each section gets its own card so the sample also exercises Mica + Acrylic layering.
+ * A specimen sheet: code, title and measurement readout above a flat, hairline-bordered
+ * surface. The sheet is deliberately not an acrylic card — the bench, not the card, is
+ * the sample's visual system.
  */
 @Composable
 fun SampleSection(
     title: String,
     modifier: Modifier = Modifier,
+    code: String? = null,
     subtitle: String? = null,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit,
@@ -42,35 +47,52 @@ fun SampleSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 16.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.Bottom,
+                .padding(start = 2.dp, end = 2.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (code != null) {
+                AetherText(
+                    text = code,
+                    style = typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    color = colors.primary,
+                )
+                Spacer(Modifier.width(10.dp))
+            }
             AetherText(
                 text = title,
-                style = typography.labelLarge,
-                color = colors.primary,
+                style = typography.titleSmall,
+                maxLines = 1,
             )
             if (subtitle != null) {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.weight(1f))
                 AetherText(
                     text = subtitle,
-                    style = typography.bodySmall,
+                    style = typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                     color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.End,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
         }
-        AetherAcrylicCard(
+        AetherSurface(
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = contentPadding,
-            content = content,
-        )
+            shape = AetherTheme.shapes.large,
+            color = colors.surface.copy(alpha = 0.78f),
+            contentColor = colors.onSurface,
+            border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.55f)),
+        ) {
+            Column(
+                modifier = Modifier.padding(contentPadding),
+                content = content,
+            )
+        }
     }
 }
 

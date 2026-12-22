@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aetherui.foundation.AetherSurface
 import com.aetherui.foundation.aetherAcrylic
+import com.aetherui.foundation.aetherLiquidGlass
 import com.aetherui.theme.AetherStyle
 import com.aetherui.theme.AetherStyleDefaults
 import com.aetherui.theme.AetherTheme
@@ -88,6 +89,47 @@ fun AetherAcrylicCard(
         enabled = enabled,
         pressScale = 0.99f,
         stateLayerColor = colors.primary,
+    ) {
+        Column(
+            modifier = Modifier.padding(contentPadding),
+            content = content,
+        )
+    }
+}
+
+
+/**
+ * Liquid-glass card: a translucent surface with a moving specular highlight and a
+ * bright optical edge. Place it over a colorful background to see the effect; it does
+ * not sample the backdrop by itself.
+ */
+@Composable
+fun AetherLiquidGlassCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = AetherTheme.shapes.card,
+    tint: Color = AetherTheme.colors.surface,
+    intensity: Float = 1f,
+    animated: Boolean = true,
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = PaddingValues(20.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = AetherTheme.colors
+    AetherSurface(
+        modifier = modifier.aetherLiquidGlass(
+            shape = shape,
+            tint = tint,
+            intensity = intensity,
+            animated = animated,
+        ),
+        shape = shape,
+        color = Color.Transparent,
+        contentColor = colors.onSurface,
+        onClick = onClick,
+        enabled = enabled,
+        pressScale = 0.985f,
+        stateLayerColor = colors.onSurface,
     ) {
         Column(
             modifier = Modifier.padding(contentPadding),

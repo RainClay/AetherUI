@@ -1,6 +1,6 @@
 # AetherUI
 
-一个参考 **WinUI (Fluent)**、**Material Design 3** 与 **Miuix (HyperOS)** 的 Android Jetpack Compose UI 库。v0.6.0 提供 HCT 色阶驱动的主题令牌、20 余个可组合组件，以及一个可直接安装的示例 App。
+一个参考 **WinUI (Fluent)**、**Material Design 3** 与 **Miuix (HyperOS)** 的 Android Jetpack Compose UI 库。v0.12.1 提供 HCT 色阶驱动的主题令牌、20 余个可组合组件，以及一个可直接安装的示例 App。
 
 > 假设：目标平台为 Android 单平台、Kotlin + Jetpack Compose、`minSdk 24`、`compileSdk 36`；库本身不依赖 Material 组件，Material 3 只作为设计参考。
 
@@ -14,9 +14,11 @@
 - 一套语义化主题：`AetherColorScheme`（45 个颜色角色，由 HCT 生成）、`AetherTypography`、`AetherShapes`、间距与尺寸令牌、`AetherMotion`。
 - 三种主要风格：`AetherStyle.WinUI` / `AetherStyle.Material3` / `AetherStyle.Miuix`，切换形状阶梯与排版，颜色/对比度/配色风格保持独立。
 - Material You 风格选项：3 档对比度、7 种配色风格（Tonal Spot / Vibrant / Expressive / Content / Neutral / Monochrome / Fidelity）、可选壁纸主色种子。
-- 一个统一的表面原语 `AetherSurface`：背景、圆角裁剪、色调叠加、按压/悬停/焦点状态层、焦点环、按压缩放和点击/选中语义都在这里处理。
-- 一套按场景组织的组件：顶栏、导航栏/导航轨/导航抽屉、Scaffold、按钮、SearchBar、输入框、选择栏、DatePicker、TimePicker、对话框、底部抽屉、Snackbar、InfoBar、进度条。
-- 一个示例 App，展示组件、外观设置、设计来源，以及明暗/种子色/对比度/配色风格/主要风格切换、壁纸动态色、宽屏导航轨和 Haze 栏位背景模糊。
+- 一个统一的表面原语 `AetherSurface`：背景、圆角裁剪、色调叠加、按压/悬停/焦点状态层、焦点环、按压缩放和点击/选中语义都在这里处理。示例使用 Google Sans，可通过 `AetherTypography.withFontFamily` 替换。
+- 常驻导航：可折叠 `AetherSidebar` + header/section/item，适合平板与桌面；圆形 `AetherAvatar` 支持图片或首字母。
+- 一个透明液态玻璃效果：`Modifier.aetherLiquidGlass` / `AetherLiquidGlassCard`，以及会把背景轻微放大的 `AetherLiquidGlassPanel`；带动态高光、边缘折射和底部透镜阴影。
+- 一套按场景组织的组件：顶栏、导航栏/导航轨/导航抽屉/侧边栏、Scaffold、按钮、头像、SearchBar、输入框、选择栏、DatePicker、TimePicker、对话框、底部抽屉、Snackbar、InfoBar、进度条。
+- 一个“标本台”示例 App：石墨/铜绿实验室配色、单体标本页、等宽尺寸读数、宽屏侧边栏与测量栏，以及明暗/种子色/对比度/配色风格/主要风格切换、壁纸动态色和 Haze 顶栏。
 
 **不是：**
 
@@ -57,7 +59,7 @@
 | Miuix 选择栏 | 44dp 高（4dp 内边距 + 36dp 段高）；`primaryContainer` 选中胶囊；选中标签 SemiBold |
 | DatePicker | 月历 6×7 网格；日期 40dp 单元；选中 `primary` 圆形单元；今天 1dp 描边；最大对话框宽 400dp |
 | NavigationDrawer | 宽 300dp；`floating=true` 时左右/上下 12dp 外边距 + 全圆角（跟 dialog 形状），否则全高贴边、只圆右侧（`drawer` 形状）；scrim 32% |
-| 紧凑导航 | 顶栏浮动 28dp 圆角卡（12dp 边距）；底栏浮动胶囊：左右 16dp + 8dp 垂直，最大 420dp；TabRow compact：96dp/项居中 |
+| 紧凑导航 | 顶栏浮动 28dp 圆角卡（12dp 边距）；底栏浮动胶囊：76dp 高、左右 16dp + 8dp 垂直，最大 420dp；TabRow compact：96dp/项居中 |
 | 动效 | 快 150ms、标准 260ms、慢 380ms；空间变化用 `spring(0.9, 260)`；退场 160–240ms |
 
 ---
@@ -82,13 +84,14 @@ aether-ui/
       AetherText.kt          # BasicText 封装
       AetherIcon.kt          # ImageVector + 主题 tint
       AetherChevron.kt       # 手绘 chevron
-      AetherEffects.kt       # Mica 背景 / Acrylic 表面
+      AetherEffects.kt       # Mica 背景 / Acrylic / Liquid Glass 表面
       AetherDivider.kt       # 分隔线
     theme/
       AetherStyle.kt         # WinUI / Material3 / Miuix 形状与排版预设
     components/
       AetherButton.kt        # Button / IconButton / FAB / Extended FAB
-      AetherCard.kt          # Card / AcrylicCard
+      AetherCard.kt          # Card / AcrylicCard / LiquidGlassCard
+      AetherLiquidGlass.kt   # 透明玻璃 + 背景放大透镜面板
       AetherTopAppBar.kt
       AetherNavigation.kt    # NavigationBar / NavigationRail
       AetherNavigationDrawer.kt # 模态导航抽屉 / DrawerItem
@@ -100,6 +103,9 @@ aether-ui/
       AetherDatePicker.kt    # 内联月历 / DatePickerDialog / 年份跳转
       AetherYearPicker.kt    # 年份网格
       AetherTimePicker.kt    # 步进式 TimePicker / TimePickerDialog
+      AetherExpander.kt      # 展开面板：spring 高度 + 同步箭头
+      AetherSidebar.kt       # 常驻/可折叠侧边栏 + section/item/header
+      AetherAvatar.kt        # 圆形头像（图片或首字母）
       AetherSwitch.kt        # Switch / SwitchRow
       AetherCheckbox.kt
       AetherRadioButton.kt
@@ -119,6 +125,11 @@ aether-ui/
   src/test/java/com/aetherui/theme/
     AetherColorSchemeTest.kt  # 对比度 / 明暗 / 风格与对比度档位
 sample/
+  src/main/res/font/
+    google_sans_regular.ttf
+    google_sans_medium.ttf
+    google_sans_semibold.ttf
+  src/main/java/com/aetherui/sample/ui/SampleFonts.kt
   src/test/java/com/aetherui/sample/ui/
     StyleScreenshotTest.kt   # Robolectric 截图基线（x86_64/macOS）
     HostAwareRobolectricRunner.kt
@@ -154,7 +165,7 @@ dependencies {
 }
 ```
 
-如果要把库发布到 Maven，自行应用 `maven-publish` 并配置 publication 即可；库的 group/version 已设为 `com.aetherui:aether-ui:0.6.0`。
+如果要把库发布到 Maven，自行应用 `maven-publish` 并配置 publication 即可；库的 group/version 已设为 `com.aetherui:aether-ui:0.12.1`。
 
 ### 4.2 最小页面
 
@@ -268,20 +279,26 @@ AetherTheme.contentColor
 | 主题 | `AetherColorScheme.fromSeed(seed, dark, contrastLevel, variant)` | 用 HCT 生成完整语义色阶 |
 | 主题 | `AetherContrastLevel` / `AetherColorVariant` | 对比度档位 / 配色风格 |
 | 主题 | `AetherDynamicColors.wallpaperSeed(context)` / `rememberWallpaperSeed()` | 读取壁纸主色作为种子；失败返回 null |
-| 主题 | `AetherTypography` / `AetherShapes` / `AetherSpacing` / `AetherSizes` / `AetherMotion` | 令牌 |
+| 主题 | `AetherTypography` / `AetherShapes` / `AetherSpacing` / `AetherDimensions` / `AetherMotion` | 令牌；尺寸可通过 `AetherTheme(dimensions = ...)` 覆盖 |
 | 基础 | `AetherSurface` | 背景、裁剪、状态层、焦点环、按压缩放、点击/选中语义 |
 | 基础 | `AetherText` / `AetherIcon` / `AetherChevronRight` | 文本 / 图标 / 箭头 |
 | 主题 | `AetherTheme(style = ...)` / `AetherStyle` | WinUI / Material3 / Miuix 形状与排版切换 |
 | 基础 | `Modifier.aetherMicaBackground()` | Mica 式渐变光晕背景 |
 | 基础 | `Modifier.aetherAcrylic(shape, tint, alpha)` | 半透明渐变表面 + 顶部高光边框 |
+| 基础 | `Modifier.aetherLiquidGlass(shape, tint, intensity, animated)` | 液态玻璃：动态高光 + 边缘折射 + 透镜阴影 |
+| 卡片 | `AetherLiquidGlassCard` | 透明液态玻璃内容卡；可点击、可关闭动画 |
+| 卡片 | `AetherLiquidGlassPanel(backdrop, lensShape, refractionHeight, refractionAmount, ...)` | 真实背景采样透镜：边缘折射、轻微放大、可选色散 |
 | 基础 | `AetherHorizontalDivider` / `AetherVerticalDivider` | 分隔线 |
 | 按钮 | `AetherButton(text, onClick, variant, size, ...)` | Primary / Tonal / Outline / Text / Destructive |
 | 按钮 | `AetherIconButton` / `AetherFloatingActionButton` / `AetherExtendedFloatingActionButton` | 图标按钮 / FAB / 扩展 FAB |
-| 卡片 | `AetherCard` / `AetherAcrylicCard` | 标准卡 / 半透明 Acrylic 卡 |
+| 卡片 | `AetherCard` / `AetherAcrylicCard` / `AetherLiquidGlassCard` | 标准卡 / 半透明 Acrylic 卡 / 液态玻璃卡 |
 | 顶栏 | `AetherTopAppBar` | 紧凑或大标题；`compact` 浮动圆角卡；`surfaceModifier` 可挂 Haze |
 | 导航 | `AetherNavigationBar` + `AetherNavigationBarItem` | 底部导航；item 为 `RowScope` 扩展，自带权重；`compact` 浮动居中 |
 | 导航 | `AetherNavigationRail` + `AetherNavigationRailItem` | 宽屏导航轨；选中项带强调条 |
+| 内容 | `AetherAvatar` | 圆形头像；图片裁切或首字母 |
 | 导航 | `AetherNavigationDrawer` + `AetherNavigationDrawerItem` | 模态抽屉；`floating` 浮动面板；scrim、滑入/滑出、48dp 行 |
+| 导航 | `AetherSidebar` / `AetherSidebarHeader` / `AetherSidebarSection` / `AetherSidebarItem` | 常驻侧边栏；宽 264dp、折叠 76dp、宽度 spring 动画；item 44dp |
+| 内容 | `AetherAvatar` | 圆形头像；图片裁切或首字母；40dp 默认 |
 | 导航 | `AetherTabRow` | 等宽标签、动画 2dp 指示器、Role.Tab 语义；`compact` 固定 96dp 居中 |
 | 容器 | `AetherScaffold` | 顶栏/底栏/SNACKBAR/FAB 布局与内容 padding |
 | 输入 | `AetherSearchBar` | 52dp 全圆角；搜索/清空图标、IME Search、前后插槽、聚焦边框 |
@@ -307,7 +324,36 @@ AetherTheme.contentColor
 
 ---
 
-## 6. 行为约定
+## 6. 尺寸令牌
+
+`AetherDimensions` 把原先写死在组件里的主要尺寸收进主题：
+
+- 顶栏：`topAppBarHeight`、`largeTopAppBarHeaderHeight`
+- 导航：`navigationBarHeight`、`navigationRailWidth`、`sidebarWidth`、`sidebarCollapsedWidth`、`sidebarItemHeight`、指示胶囊宽高、上下 padding、图标/文字间距、`navigationBarBottomGap`
+- 按钮：`buttonHeightSmall/Medium/Large`
+- 输入/列表：`textFieldMinHeight`、`listRowMinHeight`
+- 开关：`switchWidth/Height/Thumb`
+- FAB：`fabSize`、`extendedFabHeight`、`extendedFabIconSize`
+
+覆盖方式：
+
+```kotlin
+AetherTheme(
+    dimensions = AetherDimensions.Default.copy(
+        navigationBarHeight = 84.dp,
+        navigationBarIndicatorHeight = 36.dp,
+        buttonHeightLarge = 52.dp,
+    ),
+) {
+    App()
+}
+```
+
+`AetherNavigationBar(height = ...)` 仍可按实例覆盖单个底栏；`AetherSizes` 保留为 deprecated 兼容门面。
+
+---
+
+## 7. 行为约定
 
 ### 颜色与对比度
 
@@ -343,7 +389,7 @@ AetherTheme.contentColor
 - InfoBar 的 Success / Info 色相降低 chroma（success 20/24，info 18/24），避免亮绿/亮蓝在卡片里过跳。
 - `AetherBottomSheet`：进入/退场都有动画；`show` 变 false 时先播放 slideOut + fadeOut，再移除 Dialog；向下拖动顶部把手超过 96dp 即可关闭，未过阈值会弹回；内容区是可滚动 Column，不要嵌套 LazyColumn。
 - `AetherDropdownMenu` 与锚点放在同一个 `Box` 中；弹层会自动夹取到窗口内，空间不足时翻到锚点上方，并以 fade + scale 出现。菜单项不会自动关闭，调用方在 `onClick` 里把 `expanded` 设为 false。
-- `AetherExpander` 只有 header 是点击目标；`stateDescription` 由调用方提供本地化文案；展开内容使用 `expandVertically` / `shrinkVertically`。
+- `AetherExpander` 只有 header 是点击目标；`stateDescription` 由调用方提供本地化文案；展开使用 180/220 的低刚度 spring + 短淡入，箭头也改用 spring，避免 tween 的急停感。
 - `AetherTooltip` 的锚点应当是非交互内容（信息图标、提示标签）：长按检测会消费手势；如果锚点必须可点击，请把 Tooltip 放在单独的信息图标上。鼠标悬停时显示，触摸长按 2.4 秒后自动隐藏；弹层会被限制在窗口内。
 - `AetherDatePickerDialog` 只在确认时回调；取消/返回/scrim 不选中。日期用 `java.util.Calendar` 计算，minSdk 24 不需要 desugaring。点击月份标题打开 `AetherYearPickerDialog`，选择年份后回到同一月份；月历区域支持左右滑动切月。
 - `AetherTimePickerDialog` 只在确认时回调；`AetherTimePicker` 是上下滚动并吸附的轮盘，不是表盘，点击某一项可直接跳转；`minuteStep` 会在 1..30 之间夹取；12 小时模式会把显示值转换为 `AetherTime` 的 24 小时存储。
@@ -365,8 +411,8 @@ AetherTheme.contentColor
 
 - 颜色/状态：`AetherSurface`、`AetherTextField`、导航项、Chip、分段控件统一走 260ms 标准曲线；按压/悬停/焦点状态层也走同一条曲线，不再有 120ms 的突跳。
 - 主要风格同时替换 `AetherShapes`、`AetherTypography` 与少量表面决策（卡片边框/tonal 高度、WinUI 图标按钮、导航底栏、Tab 指示器、DatePicker 日期格）。WinUI 下大标题顶栏会退化为紧凑 56dp，Chip/SearchBar/SegmentedControl 也统一变成 4dp 直角；M3 使用无边框 tonal 卡片；Miuix 保留大标题、squircle 与 Acrylic。
-- 风格预设不打包 Segoe UI / MiSans 字体文件，仍使用 Android 默认 sans；需要精确字体时由调用方传入自定义 `AetherTypography`。
-- 深色主题的 Destructive 在 `errorContainer` 基础上混入 18% `surface`，避免亮红；示例组件页的 FAB 在列表滚动后淡出，回到顶部再出现。
+- 库的默认排版仍使用 Android sans；示例通过 `AetherTypography.withFontFamily` 切换到 Google Sans。需要精确字体时由调用方传入自定义 `AetherTypography`。
+- 深色主题的 Destructive 在 `errorContainer` 基础上混入 18% `surface`，避免亮红；标本页的 FAB 在列表滚动后淡出，回到顶部再出现。
 - 开关关闭态：轨道 `surfaceContainerHighest` + `outlineVariant` 描边，滑块 `surface` + `outlineVariant` 描边；避免浅色主题下“深灰滑块 + 浅灰轨道”的脏灰观感。
 - 空间变化：Tab 指示器、分段控件选中胶囊、开关滑块、按压缩放、顶部标题切换使用 `spring(0.9, 260)` 或更柔和的 `spring(0.95, 200)`。
 - 弹层：Dialog 以 fade + 0.94→1 缩放进入；BottomSheet 进入/退场都保留 Dialog 直到动画结束；DropdownMenu 以 fade + 0.96→1 从锚点展开。
@@ -375,7 +421,7 @@ AetherTheme.contentColor
 
 ---
 
-## 7. Mica 与 Acrylic 的实现边界
+## 8. Mica 与 Acrylic 的实现边界
 
 `Modifier.aetherMicaBackground()` 做的是：
 
@@ -400,12 +446,16 @@ AetherTheme.contentColor
 - **默认关闭**：顶栏使用不透明 `surface` 实体卡，避免滚动文字从标题后面透出形成“重影”；
 - 外观设置里可打开“顶栏模糊”；Android 12+ 使用 `RenderEffect`，低版本退化为 `fallbackTint`；
 - 内容通过 `LazyColumn` 的 `contentPadding` 滚到顶栏下面；底栏是 compact 浮动胶囊，不使用 Haze。
+- 宽屏时内容左侧使用常驻 `AetherSidebar`；顶栏菜单按钮切换折叠。窄屏仍使用 `AetherNavigationDrawer`。
+- 「实时调参」直接修改 `SampleUiState.dimensions`、玻璃参数与素材包；`AetherTheme` 重新下发，无需重启 Activity。
+- 素材包提供 Material 与符号两套解析；导航、FAB、顶栏、按钮都走同一个 `SampleAssetIcon`。
+- 按钮的 `leadingIcon` / `trailingIcon` / `AetherIconButton` 的 `content` 都是 Composable 槽位，可以放任意 `ImageVector`、`painterResource` 或 `Image`；库不内置图标/贴图包。
 
 当前边界：Haze 是示例 App 的依赖，不是 `:aether-ui` 库的强制依赖；`AetherAcrylicCard` 仍只做半透明渐变，没有模糊卡片背后的内容。把 Haze 扩展到卡片/FAB 时需要额外的 `hazeSource`/`hazeEffect` 分层，避免卡片自我采样。
 
 ---
 
-## 8. 无障碍与交互
+## 9. 无障碍与交互
 
 已处理：
 
@@ -423,16 +473,20 @@ AetherTheme.contentColor
 
 ---
 
-## 9. 示例 App
+## 10. 示例 App
 
-`sample/` 展示：
+`sample/` 是一个“标本台”：
 
-- 三页：组件、外观、关于；
-- 窄屏底部导航 / 宽屏（≥720dp）导航轨自动切换；
-- 明暗模式（跟随系统 / 浅色 / 深色）、4 个种子色、3 档对比度、4 种配色风格；
+- 三页：标本、校准、说明；
+- 默认种子色为铜绿 `#2F6F68`，背景叠加细网格；首屏是深色光学台与真实液态玻璃透镜；
+- 每个分组是一张“标本页”：等宽代号（`ACTION` / `INPUT` / `NAV` 等）+ 等宽尺寸读数 + 平面细描边表面，不再重复使用 Acrylic 卡片；
+- “三种方言”分组并排展示 WinUI / M3 / Miuix 同一按钮的形状差异；
+- 窄屏底部导航 / 宽屏（≥720dp）可折叠常驻侧边栏 / 超宽屏（≥1100dp）右侧测量栏；
+- 明暗模式（跟随系统 / 浅色 / 深色）、5 个种子色、3 档对比度、4 种配色风格；
 - 动态取色开关（壁纸主色种子；设备读不到时禁用并说明原因）；
-- 组件页：SearchBar、TextField、错误校验、开关、复选框、滑块、分段控件、Chip、TabRow、DropdownMenu、Tooltip、Expander、InfoBar、进度条、对话框、底部抽屉、Snackbar、DatePicker/TimePicker 入口；
-- 外观页：主要风格、明暗、种子色、壁纸动态色、对比度、配色风格与组件偏好。
+- 标本页：深色光学台 + 液态玻璃透镜、三种方言形状对照，以及 SearchBar、TextField、开关、复选框、滑块、分段控件、Chip、TabRow、DropdownMenu、Tooltip、Expander、InfoBar、进度条、对话框、底部抽屉、Snackbar、DatePicker/TimePicker 入口；
+- 校准页：「实时调参」可动态调底栏高度/底部间距、导航指示器、按钮高度、玻璃折射高度/折射量、深度、色散、Google Sans，以及素材包/按钮图标。
+- 校准页：主要风格、明暗、种子色、壁纸动态色、对比度、配色风格、组件偏好，以及当前令牌读数。
 - 顶栏切换明暗；FAB 新增示例项并可 Snackbar 撤销；
 - 设置页使用 `AetherSettingsGroup`，包含主题、种子色、动态取色、对比度、配色风格；关于页说明设计来源与限制；
 - 所有示例数据状态集中在 `SampleUiState`。
@@ -444,14 +498,14 @@ AetherTheme.contentColor
 
 ---
 
-## 10. 构建与验证
+## 11. 构建与验证
 
 环境要求：
 
 - JDK 17+
-- Android SDK Platform 36
-- Build-Tools 36.0.0
-- Gradle Wrapper 8.14.3（已随仓库提供）
+- Android SDK Platform 37.2
+- Build-Tools 37.0.0
+- Gradle Wrapper 9.9.4（已随仓库提供）
 
 命令：
 
@@ -465,29 +519,59 @@ AetherTheme.contentColor
 
 | 项 | 版本 / 结果 |
 | --- | --- |
-| 库版本 | 0.6.0 |
-| Gradle | 8.14.3 |
-| Android Gradle Plugin | 8.11.1 |
-| Kotlin | 2.2.10 |
-| Compose BOM | 2025.12.00（ui / foundation / animation 1.10.0） |
+| 库版本 | 0.12.1 |
+| Gradle | 9.9.4 |
+| Android Gradle Plugin | 9.5.3（内置 Kotlin） |
+| Kotlin | 2.5.0 |
+| Compose BOM | 2026.12.00（ui / foundation / animation 1.13.1） |
 | 颜色 | `com.materialkolor:material-color-utilities:2.1.1`（HCT） |
+| 液态玻璃 | `io.github.kyant0:backdrop:2.0.2`（库依赖；真实 AGSL 透镜） |
+| 底栏 | `AetherDimensions.navigationBarHeight = 76dp`、`navigationBarBottomGap = 12dp`（可通过主题覆盖） |
+| 字体 | 示例 Google Sans（400/500/600），库通过 `withFontFamily` 注入 |
+| 实时调参 | 校准页可动态调尺寸/玻璃/字体/素材包/按钮图标；状态仅保存在示例进程内 |
 | 模糊 | `dev.chrisbanes.haze:haze:1.5.3`（示例 App；固定版本） |
-| compileSdk / targetSdk | 36 |
+| compileSdk / targetSdk | 37.2 / 37 |
 | minSdk | 24 |
 | `:aether-ui:assembleDebug` | 通过 |
-| `:sample:assembleDebug` | 通过，生成 8.8 MB debug APK |
-| `:aether-ui:testDebugUnitTest` | 通过（13 个测试：对比度、明暗表面、7 风格 × 3 档 × 明暗、日期校验/排序/格式化、时间校验/格式化、风格形状/排版预设、compact Tab 布局数学） |
+| `:sample:assembleDebug` | 通过，生成 13.0 MB debug APK |
+| `:aether-ui:testDebugUnitTest` | 通过（15 个测试：对比度、明暗表面、7 风格 × 3 档 × 明暗、日期校验/排序/格式化、时间校验/格式化、风格形状/排版预设、compact Tab 布局数学、尺寸令牌） |
 | `:sample:testDebugUnitTest` | 通过；x86_64/macOS 上运行 4 个 Robolectric 截图测试，Linux aarch64 自动跳过（native graphics 不支持） |
 | `:aether-ui:lintDebug` | 0 errors（仅剩 wrapper 版本提示） |
 | `:sample:lintDebug` | 0 errors（依赖版本提示） |
 
-注：Haze 固定为 1.5.3。Haze 2.3 依赖 Compose UI 1.13 / Kotlin 2.4，与当前 Compose 1.10 / Kotlin 2.2 栈不匹配，因此没有跟进。
+注：Haze 固定为 1.5.3；示例只为顶栏接入模糊，液态玻璃改用 Backdrop 的真实透镜，不再用 Haze 模拟。
 
-说明：`local.properties` 未纳入版本控制；在 Android Studio 中打开会自动生成。命令行构建时确保 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 指向包含 Platform 36 与 Build-Tools 36.0.0 的 SDK。
+说明：`local.properties` 未纳入版本控制；在 Android Studio 中打开会自动生成。命令行构建时确保 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 指向包含 Platform 37.2 与 Build-Tools 37.0.0 的 SDK。
 
 ---
 
-## 10. 视觉回归测试
+## 12. 液态玻璃
+
+`aetherLiquidGlass` 是自包含的透明高光表面，适合不需要真实背景采样的卡片：
+
+- 极低不透明度的 `tint` 基底；
+- 一条沿表面缓慢移动的白色高光；
+- 底部透镜阴影和明亮边缘；
+- `intensity` 控制强度，`tint` 的 alpha 参与透明度计算。
+
+`AetherLiquidGlassCard` 是直接使用该效果的卡片。
+
+`AetherLiquidGlassPanel` 是真实透镜版本，基于 [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) 的 `io.github.kyant0:backdrop:2.0.2`：
+
+- 调用方提供 `backdrop`，Panel 用 `layerBackdrop` 把它录进 GraphicsLayer；
+- 玻璃表面用 `drawBackdrop` + `lens(...)` 采样该层；
+- `refractionHeight` / `refractionAmount` 控制边缘折射和放大；
+- `depthEffect` 与 `chromaticAberration` 可选；
+- 玻璃本身不覆盖磨砂白，背景保持可见；
+- 在 API < 33 或没有 runtime shader 时退化为未处理的 backdrop。
+
+`lensShape` 必须是 Backdrop 支持的圆角形状（`RoundedCornerShape` 或 corner-based shape）；外层面板仍使用 `shape`。示例用网格、色块和 `AETHER` 水印展示边缘折射。
+
+> 这个版本已升级到 AGP 9.5.3 / Kotlin 2.5 / Compose 1.13 / compileSdk 37.2，因此可以直接依赖 Backdrop 2.0.2。
+
+---
+
+## 13. 视觉回归测试
 
 `sample/src/test/java/com/aetherui/sample/ui/StyleScreenshotTest.kt` 覆盖：
 
@@ -511,7 +595,7 @@ AetherTheme.contentColor
 
 ---
 
-## 11. 已知限制与下一步
+## 14. 已知限制与下一步
 
 **当前限制：**
 
@@ -519,11 +603,11 @@ AetherTheme.contentColor
 - 动态取色读取壁纸主色作为种子，并在 `observeChanges = true` 时监听壁纸颜色变化；仍不使用系统 Material You 调色板缓存。部分 OEM 可能返回 null。
 - 没有 RTL 专门适配（Compose 的 RTL 基础设施可用，但部分手绘图形未镜像）。
 - Scaffold 只处理顶部/底部系统栏 inset；横屏刘海、侧边导航栏等水平 inset 需要调用方自行处理。
-- 没有滚动结束触感；FAB 只在示例组件页做了滚动收起。
+- 没有滚动结束触感；FAB 只在标本页做了滚动收起。
 - DatePicker 已支持年份跳转和左右滑动切月，但还没有日期范围选择；TimePicker 是滚动轮盘，没有表盘手势。
 - 主要风格不改变颜色角色；且未打包 Segoe UI / MiSans，字体观感仍受系统 sans 影响。
 - 没有内置图标包。
-- 只有颜色对比度的 JVM 单测；没有截图测试 / Robolectric 测试，当前 UI 验证以编译、lint 和示例 App 构建为主。
+- JVM 契约测试覆盖颜色、日期、时间、风格与 compact Tab；截图测试位于 `sample/src/test`，但 Linux aarch64 上会跳过 Robolectric native graphics。
 - 示例 App 状态使用 `remember`，依赖 Activity 的 `configChanges` 处理旋转；进程被杀后不保留。
 
 **建议的下一步：**
@@ -532,14 +616,16 @@ AetherTheme.contentColor
 2. 补日期范围选择、表盘式 TimePicker 与搜索建议。
 3. 给 FAB/Snackbar 加可选的 Haze 模糊，并补滚动结束触感。
 4. 接入系统 Material You 调色板缓存，避免每次都从壁纸颜色重新生成种子。
-5. 加 Compose UI 截图测试（Paparazzi / Robolectric）覆盖明暗 × 种子色 × 宽窄屏。
+5. 在 x86_64 CI 上生成并提交 Robolectric 截图基线。
 6. 增加 `aether-ui` 的 Maven publication 与 API 文档。
 
 ---
 
-## 12. 许可
+## 15. 许可
 
 - AetherUI 库代码：Apache License 2.0，见 [LICENSE](LICENSE)。
 - 示例 App 中的图标路径来自 Material Icons，Apache License 2.0。
 - HCT 色阶由 [MaterialKolor](https://github.com/jordond/materialkolor) 的 `material-color-utilities` 生成，MIT License。
+- 示例中的 Google Sans 字体由 Google 以 SIL Open Font License 1.1 发布，见 [FONT-LICENSE.md](FONT-LICENSE.md)。
+- 液态玻璃的 Backdrop 层采样与 AGSL 透镜由 [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) 提供，Apache License 2.0。
 - 栏位背景模糊由 [Haze](https://github.com/chrisbanes/haze) 提供，Apache License 2.0。

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aetherui.foundation.AetherSurface
 import com.aetherui.foundation.AetherText
+import com.aetherui.theme.AetherDimensions
 import com.aetherui.theme.AetherStyleDefaults
 import com.aetherui.theme.AetherTheme
 
@@ -108,10 +109,13 @@ object AetherButtonDefaults {
     }
 
     @Composable
-    fun height(size: AetherButtonSize = AetherButtonSize.Medium): Dp = when (size) {
-        AetherButtonSize.Small -> 32.dp
-        AetherButtonSize.Medium -> 40.dp
-        AetherButtonSize.Large -> 48.dp
+    fun height(
+        size: AetherButtonSize = AetherButtonSize.Medium,
+        dimensions: AetherDimensions = AetherDimensions.Default,
+    ): Dp = when (size) {
+        AetherButtonSize.Small -> dimensions.buttonHeightSmall
+        AetherButtonSize.Medium -> dimensions.buttonHeightMedium
+        AetherButtonSize.Large -> dimensions.buttonHeightLarge
     }
 }
 
@@ -131,7 +135,7 @@ fun AetherButton(
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val colors = AetherButtonDefaults.colors(variant, enabled)
-    val height = AetherButtonDefaults.height(size)
+    val height = AetherButtonDefaults.height(size, AetherTheme.dimensions)
     val horizontalPadding = when (size) {
         AetherButtonSize.Small -> 12.dp
         AetherButtonSize.Medium -> 16.dp
@@ -219,7 +223,7 @@ fun AetherFloatingActionButton(
 ) {
     AetherSurface(
         modifier = modifier
-            .size(56.dp)
+            .size(AetherTheme.dimensions.fabSize)
             .semantics { this.contentDescription = contentDescription },
         shape = AetherTheme.shapes.card,
         color = containerColor,
@@ -243,7 +247,7 @@ fun AetherExtendedFloatingActionButton(
     contentColor: Color = AetherTheme.colors.onPrimaryContainer,
 ) {
     AetherSurface(
-        modifier = modifier.height(56.dp),
+        modifier = modifier.height(AetherTheme.dimensions.extendedFabHeight),
         shape = AetherTheme.shapes.card,
         color = containerColor,
         contentColor = contentColor,
@@ -254,12 +258,12 @@ fun AetherExtendedFloatingActionButton(
     ) {
         Row(
             modifier = Modifier
-                .height(56.dp)
+                .height(AetherTheme.dimensions.extendedFabHeight)
                 .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { icon() }
+                Box(Modifier.size(AetherTheme.dimensions.extendedFabIconSize), contentAlignment = Alignment.Center) { icon() }
                 Spacer(Modifier.width(12.dp))
             }
             AetherText(text = text, style = AetherTheme.typography.labelLarge, maxLines = 1)

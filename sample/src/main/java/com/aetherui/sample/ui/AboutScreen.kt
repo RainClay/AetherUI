@@ -28,12 +28,13 @@ import com.aetherui.theme.AetherTheme
 
 private val ComponentGroups = listOf(
     "主题：AetherTheme · 主要风格（WinUI/M3/Miuix）· 种子色阶 · 排版 · 形状 · 动效令牌",
-    "表面：AetherSurface · Mica 背景 · Acrylic 卡片 · Squircle",
+    "表面：AetherSurface · Mica 背景 · Acrylic / Liquid Glass 卡片 · Squircle",
     "按钮：AetherButton · IconButton · FAB · Extended FAB",
     "导航：TopAppBar · NavigationBar · NavigationRail · NavigationDrawer · TabRow · Scaffold",
     "输入：SearchBar · TextField · SelectionBar · SegmentedControl · Switch/Checkbox/Radio 行 · Slider · Chip",
     "列表：SettingsGroup · SettingRow · Divider · Badge",
     "日期与时间：DatePicker · DatePickerDialog · TimePicker · TimePickerDialog",
+            "侧边栏与头像：Sidebar · SidebarItem · SidebarHeader · Avatar",
     "浮层与反馈：Dialog · AlertDialog · BottomSheet · DropdownMenu · Tooltip · Expander · Snackbar · InfoBar · Linear/Circular Progress",
 )
 
@@ -53,40 +54,14 @@ fun AboutScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "hero") {
-            AetherAcrylicCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
+            SampleSection(
+                title = "AetherUI",
+                code = "COLOPHON",
+                subtitle = "v0.12.1",
                 contentPadding = PaddingValues(20.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(AetherTheme.shapes.card)
-                            .background(colors.primary),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AetherIcon(
-                            imageVector = SampleIcons.Layers,
-                            contentDescription = null,
-                            tint = colors.onPrimary,
-                            size = 26.dp,
-                        )
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        AetherText(text = "AetherUI", style = typography.headlineSmall)
-                        AetherText(
-                            text = "0.6.0 · Android · Jetpack Compose",
-                            style = typography.labelLarge,
-                            color = colors.primary,
-                        )
-                    }
-                }
-                Spacer(Modifier.size(16.dp))
                 AetherText(
-                    text = "把 WinUI 的层次、Material 3 的色阶与 Miuix 的柔和表面放进同一套令牌里。组件只读取语义角色，不绑定任何一套设计体系。",
+                    text = "一套由种子色驱动的 Compose 组件库：Mica 渐变背景、squircle 形状、MD3 色阶与状态层，以及 WinUI / Material 3 / Miuix 三套方言。",
                     style = typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -95,7 +70,8 @@ fun AboutScreen(
         item(key = "sources") {
             SampleSection(
                 title = "设计来源",
-                subtitle = "三种体系各取所长",
+                code = "SOURCES",
+                subtitle = "winui / m3 / miuix",
             ) {
                 SampleBullet(
                     term = "WinUI / Fluent",
@@ -114,7 +90,8 @@ fun AboutScreen(
         item(key = "components") {
             SampleSection(
                 title = "组件清单",
-                subtitle = "aether-ui 0.6.0",
+                code = "API",
+                subtitle = "aether-ui 0.12.1",
             ) {
                 ComponentGroups.forEachIndexed { index, line ->
                     AetherText(
@@ -129,7 +106,8 @@ fun AboutScreen(
         item(key = "limits") {
             SampleSection(
                 title = "已知限制",
-                subtitle = "当前版本的边界",
+                code = "LIMITS",
+                subtitle = "current edges",
             ) {
                 AetherInfoBar(
                     title = "不是完整的 Fluent / M3 实现",
@@ -148,7 +126,7 @@ fun AboutScreen(
                 )
                 SampleBullet(
                     term = "交互范围",
-                    text = "底部抽屉支持拖动把手关闭，Snackbar 支持左右滑动关闭；暂无 TimePicker、年份快速跳转与图标库。",
+                    text = "底部抽屉支持拖动把手关闭，Snackbar 支持左右滑动关闭；图标库由调用方提供，库不内置。",
                 )
                 SampleBullet(
                     term = "平台",

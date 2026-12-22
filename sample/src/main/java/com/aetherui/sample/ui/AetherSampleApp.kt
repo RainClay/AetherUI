@@ -18,6 +18,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,6 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,6 +53,7 @@ import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import com.aetherui.components.AetherAlertDialog
+import com.aetherui.components.AetherAvatar
 import com.aetherui.components.AetherBottomSheet
 import com.aetherui.components.AetherFloatingActionButton
 import com.aetherui.components.AetherDatePickerDialog
@@ -58,11 +62,13 @@ import com.aetherui.components.AetherNavigationDrawer
 import com.aetherui.components.AetherNavigationDrawerItem
 import com.aetherui.components.AetherNavigationBar
 import com.aetherui.components.AetherNavigationBarItem
-import com.aetherui.components.AetherNavigationRail
-import com.aetherui.components.AetherNavigationRailItem
 import com.aetherui.components.AetherScaffold
 import com.aetherui.components.AetherSettingRow
 import com.aetherui.components.AetherSettingsDivider
+import com.aetherui.components.AetherSidebar
+import com.aetherui.components.AetherSidebarHeader
+import com.aetherui.components.AetherSidebarItem
+import com.aetherui.components.AetherSidebarSection
 import com.aetherui.components.AetherSnackbarHost
 import com.aetherui.components.AetherTimePickerDialog
 import com.aetherui.components.AetherTopAppBar
@@ -73,16 +79,21 @@ import com.aetherui.theme.AetherDynamicColors
 import com.aetherui.theme.AetherStyle
 import com.aetherui.theme.AetherMotion
 import com.aetherui.theme.AetherTheme
+import com.aetherui.theme.AetherTypography
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import kotlin.math.roundToInt
+import com.aetherui.theme.withFontFamily
 
 private data class SampleTab(
     val label: String,
-    val icon: ImageVector,
+    val icon: SampleIcon,
 )
 
 private val SampleTabs = listOf(
-    SampleTab("组件", SampleIcons.Grid),
-    SampleTab("外观", SampleIcons.Palette),
-    SampleTab("关于", SampleIcons.Info),
+    SampleTab("标本", SampleIcon.Grid),
+    SampleTab("校准", SampleIcon.Palette),
+    SampleTab("说明", SampleIcon.Info),
 )
 
 @Composable
@@ -116,6 +127,10 @@ fun AetherSampleApp(
         contrastLevel = SampleContrastLevels[state.contrastIndex.coerceIn(SampleContrastLevels.indices)],
         variant = SampleVariants[state.variantIndex.coerceIn(SampleVariants.indices)],
         style = style,
+        typography = AetherTypography.forStyle(style).withFontFamily(
+            if (state.useGoogleSans) SampleFonts.GoogleSans else androidx.compose.ui.text.font.FontFamily.Default,
+        ),
+        dimensions = state.dimensions,
     ) {
         val colors = AetherTheme.colors
         val view = LocalView.current
@@ -135,26 +150,50 @@ fun AetherSampleApp(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .aetherMicaBackground(),
+                .aetherMicaBackground()
+                .drawBehind {
+                    val step = 28.dp.toPx()
+                    var x = 0f
+                    while (x <= size.width) {
+                        drawLine(
+                            color = colors.outlineVariant.copy(alpha = 0.05f),
+                            start = Offset(x, 0f),
+                            end = Offset(x, size.height),
+                            strokeWidth = 1f,
+                        )
+                        x += step
+                    }
+                    var y = 0f
+                    while (y <= size.height) {
+                        drawLine(
+                            color = colors.outlineVariant.copy(alpha = 0.05f),
+                            start = Offset(0f, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 1f,
+                        )
+                        y += step
+                    }
+                },
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 720.dp
+                val showSpecimenRail = maxWidth >= 1100.dp
 
                 val topBar: @Composable () -> Unit = {
                     val title: String
                     val subtitle: String
                     when (state.tab) {
                         0 -> {
-                            title = "AetherUI"
-                            subtitle = "WinUI × Material 3 × Miuix"
+                            title = "标本台"
+                            subtitle = "WinUI / M3 / Miuix"
                         }
                         1 -> {
-                            title = "外观"
-                            subtitle = "种子色、明暗与形状"
+                            title = "校准"
+                            subtitle = "tokens / dimensions / glass"
                         }
                         else -> {
-                            title = "关于"
-                            subtitle = "设计来源与组件清单"
+                            title = "说明"
+                            subtitle = "sources / license / version"
                         }
                     }
                     AetherTopAppBar(
@@ -179,18 +218,24 @@ fun AetherSampleApp(
                         },
                         contentColor = colors.onSurface,
                         showBottomDivider = false,
-                        navigationIcon = if (!wide) {
-                            {
-                                AetherIconButton(
-                                    onClick = { state.showDrawer = true },
-                                    contentDescription = "打开导航抽屉",
-                                    size = 40.dp,
-                                ) {
-                                    AetherIcon(SampleIcons.Menu, contentDescription = null)
-                                }
+                        navigationIcon = {
+                            AetherIconButton(
+                                onClick = {
+                                    if (wide) {
+                                        state.sidebarCollapsed = !state.sidebarCollapsed
+                                    } else {
+                                        state.showDrawer = true
+                                    }
+                                },
+                                contentDescription = if (wide) {
+                                    if (state.sidebarCollapsed) "展开侧边栏" else "收起侧边栏"
+                                } else {
+                                    "打开导航抽屉"
+                                },
+                                size = 40.dp,
+                            ) {
+                                SampleAssetIcon(SampleIcon.Menu, state.assetPack)
                             }
-                        } else {
-                            null
                         },
                         actions = {
                             AetherIconButton(
@@ -199,9 +244,9 @@ fun AetherSampleApp(
                                 },
                                 contentDescription = if (darkTheme) "切换到浅色模式" else "切换到深色模式",
                             ) {
-                                AetherIcon(
-                                    imageVector = if (darkTheme) SampleIcons.LightMode else SampleIcons.DarkMode,
-                                    contentDescription = null,
+                                SampleAssetIcon(
+                                    icon = if (darkTheme) SampleIcon.LightMode else SampleIcon.DarkMode,
+                                    pack = state.assetPack,
                                 )
                             }
                         },
@@ -220,7 +265,7 @@ fun AetherSampleApp(
                                 AetherNavigationBarItem(
                                     selected = state.tab == index,
                                     onClick = { state.tab = index },
-                                    icon = { AetherIcon(tab.icon, contentDescription = null) },
+                                    icon = { SampleAssetIcon(tab.icon, state.assetPack) },
                                     label = tab.label,
                                 )
                             }
@@ -255,7 +300,7 @@ fun AetherSampleApp(
                                 },
                                 contentDescription = "新增示例项",
                             ) {
-                                AetherIcon(SampleIcons.Add, contentDescription = null)
+                                SampleAssetIcon(SampleIcon.Add, state.assetPack)
                             }
                         }
                     }
@@ -277,34 +322,67 @@ fun AetherSampleApp(
                             .then(if (state.topBarBlur) Modifier.hazeSource(state = hazeState) else Modifier),
                     ) {
                         if (wide) {
-                            AetherNavigationRail(
+                            AetherSidebar(
                                 modifier = Modifier
                                     .fillMaxHeight()
                                     .padding(top = padding.calculateTopPadding()),
+                                collapsed = state.sidebarCollapsed,
                                 containerColor = colors.surface.copy(alpha = 0.94f),
                                 header = {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(AetherTheme.shapes.card)
-                                            .background(colors.primary),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        AetherIcon(
-                                            imageVector = SampleIcons.Layers,
-                                            contentDescription = null,
-                                            tint = colors.onPrimary,
-                                            size = 22.dp,
+                                    AetherSidebarHeader(
+                                        title = "标本台",
+                                        subtitle = "WinUI / M3 / Miuix",
+                                        leadingIcon = {
+                                            AetherAvatar(
+                                                initials = "AE",
+                                                size = 32.dp,
+                                                containerColor = colors.primary,
+                                                contentColor = colors.onPrimary,
+                                            )
+                                        },
+                                    )
+                                },
+                                footer = {
+                                    if (!state.sidebarCollapsed) {
+                                        AetherText(
+                                            text = "v0.12.1 / Jetpack Compose",
+                                            style = AetherTheme.typography.bodySmall,
+                                            color = colors.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
                                         )
                                     }
                                 },
                             ) {
-                                SampleTabs.forEachIndexed { index, tab ->
-                                    AetherNavigationRailItem(
-                                        selected = state.tab == index,
-                                        onClick = { state.tab = index },
-                                        icon = { AetherIcon(tab.icon, contentDescription = null) },
-                                        label = tab.label,
+                                AetherSidebarSection(title = "索引") {
+                                    SampleTabs.forEachIndexed { index, tab ->
+                                        AetherSidebarItem(
+                                            selected = state.tab == index,
+                                            onClick = { state.tab = index },
+                                            icon = { SampleAssetIcon(tab.icon, state.assetPack) },
+                                            label = tab.label,
+                                        )
+                                    }
+                                }
+                                AetherSidebarSection(title = "工具") {
+                                    AetherSidebarItem(
+                                        selected = false,
+                                        onClick = { state.showDrawer = true },
+                                        icon = { SampleAssetIcon(SampleIcon.Layers, state.assetPack) },
+                                        label = "打开抽屉",
+                                        supportingText = "检查模态抽屉",
+                                    )
+                                    AetherSidebarItem(
+                                        selected = false,
+                                        onClick = {
+                                            state.themeMode = if (darkTheme) 1 else 2
+                                        },
+                                        icon = {
+                                            SampleAssetIcon(
+                                                icon = if (darkTheme) SampleIcon.LightMode else SampleIcon.DarkMode,
+                                                pack = state.assetPack,
+                                            )
+                                        },
+                                        label = "切换主题",
                                     )
                                 }
                             }
@@ -342,6 +420,16 @@ fun AetherSampleApp(
                                 )
                                 else -> AboutScreen(top, bottom)
                             }
+                        }
+                        if (showSpecimenRail) {
+                            SpecimenRail(
+                                modifier = Modifier
+                                    .padding(
+                                        top = padding.calculateTopPadding() + 12.dp,
+                                        bottom = padding.calculateBottomPadding(),
+                                    ),
+                                state = state,
+                            )
                         }
                     }
                 }
@@ -455,14 +543,14 @@ fun AetherSampleApp(
                             state.tab = index
                             state.showDrawer = false
                         },
-                        icon = { AetherIcon(tab.icon, contentDescription = null) },
+                        icon = { SampleAssetIcon(tab.icon, state.assetPack) },
                         label = tab.label,
                     )
                     Spacer(Modifier.height(4.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 AetherText(
-                    text = "v0.6.0 · Jetpack Compose",
+                    text = "v0.12.1 / Jetpack Compose",
                     style = AetherTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -552,5 +640,69 @@ private fun ProjectActionsSheet(
             onClick = { state.showSheet = false },
         )
         Spacer(Modifier.height(4.dp))
+    }
+}
+
+
+@Composable
+private fun SpecimenRail(
+    modifier: Modifier = Modifier,
+    state: SampleUiState,
+) {
+    val colors = AetherTheme.colors
+    val typography = AetherTheme.typography
+    val mono = typography.labelSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+    Column(
+        modifier = modifier
+            .width(196.dp)
+            .fillMaxHeight()
+            .background(colors.surface.copy(alpha = 0.55f))
+            .drawBehind {
+                val stroke = 1.dp.toPx()
+                drawLine(
+                    color = colors.outlineVariant.copy(alpha = 0.35f),
+                    start = Offset(stroke / 2, 0f),
+                    end = Offset(stroke / 2, size.height),
+                    strokeWidth = stroke,
+                )
+            }
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AetherText(
+            text = "MEASUREMENTS",
+            style = mono,
+            color = colors.primary,
+        )
+        RailToken("seed", state.seedHex)
+        RailToken("dialect", SampleStyleLabels[state.styleIndex.coerceIn(SampleStyleLabels.indices)])
+        RailToken("variant", SampleVariantLabels[state.variantIndex.coerceIn(SampleVariantLabels.indices)])
+        RailToken("nav", "${state.navHeight.roundToInt()} dp")
+        RailToken("bar gap", "${state.navBottomGap.roundToInt()} dp")
+        RailToken("glass", "${state.glassRefractionHeight.roundToInt()} / ${state.glassRefractionAmount.roundToInt()} dp")
+        AetherText(
+            text = "三套方言共享同一组尺寸与状态语义。",
+            style = typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun RailToken(label: String, value: String) {
+    val colors = AetherTheme.colors
+    val mono = AetherTheme.typography.labelSmall.copy(
+        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+    )
+    Column {
+        AetherText(text = label, style = mono, color = colors.onSurfaceVariant)
+        AetherText(
+            text = value,
+            style = AetherTheme.typography.labelLarge.copy(
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+            ),
+            color = colors.onSurface,
+        )
     }
 }
