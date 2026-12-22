@@ -1,8 +1,10 @@
 # AetherUI
 
+[![CI](https://github.com/RainClay/AetherUI/actions/workflows/ci.yml/badge.svg)](https://github.com/RainClay/AetherUI/actions/workflows/ci.yml)
+
 一个参考 **WinUI (Fluent)**、**Material Design 3** 与 **Miuix (HyperOS)** 的 Android Jetpack Compose UI 库。v0.12.1 提供 HCT 色阶驱动的主题令牌、20 余个可组合组件，以及一个可直接安装的示例 App。
 
-> 假设：目标平台为 Android 单平台、Kotlin + Jetpack Compose、`minSdk 24`、`compileSdk 36`；库本身不依赖 Material 组件，Material 3 只作为设计参考。
+> 假设：目标平台为 Android 单平台、Kotlin + Jetpack Compose、`minSdk 24`、`compileSdk 37.2`；库本身不依赖 Material 组件，Material 3 只作为设计参考。
 
 ---
 
@@ -585,13 +587,29 @@ AetherTheme(
 - 比较采用逐通道容差 8、差异像素比例上限 0.4%。
 - 首次在支持的主机上运行会“记录基线”；提交基线后，后续变更会失败并指出差异比例。
 - `settings.gradle.kts` 不再强制使用镜像仓库；本机环境通过预置 `~/.m2` 的 `android-all-instrumented` 与 test JVM 的 `user.home`/`java.io.tmpdir` 适配 Termux。
-- Robolectric native graphics 不支持 **Linux aarch64**，`HostAwareRobolectricRunner` 会在该主机上让截图套件没有子测试，避免环境初始化失败；请把截图回归放到 x86_64 CI 或 macOS 上跑。
+- Robolectric native graphics 不支持 **Linux aarch64**，`HostAwareRobolectricRunner` 会在该主机上让截图套件没有子测试，避免环境初始化失败；截图回归放到 x86_64 CI 或 macOS 上跑。
 
 命令：
 
 ```bash
 ./gradlew :aether-ui:testDebugUnitTest :sample:testDebugUnitTest
 ```
+
+### CI
+
+`.github/workflows/ci.yml` 在 `ubuntu-latest`（x86_64）上跑两个 job：
+
+- `build`：`:aether-ui:testDebugUnitTest`、`:aether-ui:lintDebug`、`:sample:lintDebug`，然后产出 APK/AAR 并上传为 `aetherui-apk-aar`。
+- `screenshots`：只跑 `StyleScreenshotTest`。有基线时逐像素校验；没有基线时自动记录并上传 `screenshot-baselines`。
+
+首次启用截图校验的流程：
+
+1. 触发一次 CI（push 或手动 `workflow_dispatch`）；
+2. 下载 `screenshot-baselines` 产物；
+3. 把 4 张 PNG 提交到 `sample/src/test/screenshots/`；
+4. 下一次 CI 开始比对，视觉回归会以像素差异比例失败。
+
+`gradlew` 已在索引中标记为可执行（`100755`），CI 可直接 `./gradlew`。本机 Termux 仍可用 `sh gradlew`。
 
 ---
 

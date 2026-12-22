@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: Delete existing baselines and record fresh ones
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  build:
+    name: Build, unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" > /dev/null || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests and lint
+        run: ./gradlew :aether-ui:testDebugUnitTest :aether-ui:lintDebug :sample:lintDebug --console=plain
+
+      - name: Assemble artifacts
+        run: ./gradlew :aether-ui:assembleDebug :sample:assembleDebug --console=plain
+
+      - name: Upload APK and AAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: aetherui-apk-aar
+          path: |
+            sample/build/outputs/apk/debug/sample-debug.apk
+            aether-ui/build/outputs/aar/aether-ui-debug.aar
+          if-no-files-found: error
+
+  screenshots:
+    name: Screenshot record / verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" > /dev/null || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Reset baselines (manual)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_baselines }}
+        run: rm -f sample/src/test/screenshots/*.png
+
+      - name: Screenshot tests
+        run: ./gradlew :sample:testDebugUnitTest --tests "com.aetherui.sample.ui.StyleScreenshotTest" --console=plain
+
+      - name: Report baseline state
+        if: always()
+        run: |
+          if ls sample/src/test/screenshots/*.png > /dev/null 2>&1; then
+            echo "Baselines present: $(ls sample/src/test/screenshots/*.png | wc -l)"
+          else
+            echo "::warning title=No screenshot baselines::This run recorded fresh screenshots. Download the 'screenshot-baselines' artifact and commit it under sample/src/test/screenshots to enable pixel verification on the next run."
+          fi
+
+      - name: Upload screenshot baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-baselines
+          path: sample/src/test/screenshots
+          if-no-files-found: warn
