@@ -16,8 +16,8 @@ android {
         applicationId = "com.aetherui.sample"
         minSdk = 24
         targetSdk = 37
-        versionCode = 33
-        versionName = "0.12.1"
+        versionCode = 34
+        versionName = "0.13.0"
     }
 
     buildFeatures {

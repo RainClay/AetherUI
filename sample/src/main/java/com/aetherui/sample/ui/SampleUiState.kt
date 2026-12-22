@@ -97,6 +97,7 @@ class SampleUiState {
     var buttonIconIndex by mutableIntStateOf(0)
     var assetPack by mutableStateOf(SampleAssetPack.Material)
     var sidebarCollapsed by mutableStateOf(false)
+    var stepperStep by mutableIntStateOf(1)
 
     val dimensions: AetherDimensions
         get() = AetherDimensions.Default.copy(
@@ -158,6 +159,7 @@ class SampleUiState {
         buttonIconIndex = 0
         assetPack = SampleAssetPack.Material
         sidebarCollapsed = false
+        stepperStep = 1
     }
 }
 

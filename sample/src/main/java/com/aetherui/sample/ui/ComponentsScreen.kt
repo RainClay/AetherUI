@@ -60,6 +60,10 @@ import com.aetherui.components.AetherSidebar
 import com.aetherui.components.AetherSidebarHeader
 import com.aetherui.components.AetherSidebarItem
 import com.aetherui.components.AetherSidebarSection
+import com.aetherui.components.AetherSkeleton
+import com.aetherui.components.AetherStep
+import com.aetherui.components.AetherStepper
+import com.aetherui.components.AetherStepperOrientation
 import com.aetherui.components.AetherSlider
 import com.aetherui.components.AetherSearchBar
 import com.aetherui.components.AetherSelectionBar
@@ -95,6 +99,8 @@ fun ComponentsScreen(
         item(key = "controls") { ControlsSection(state) }
         item(key = "navigation") { NavigationSection(state) }
         item(key = "sidebar") { SidebarSection(state) }
+        item(key = "stepper") { StepperSection(state) }
+        item(key = "skeleton") { SkeletonSection() }
         item(key = "feedback") { FeedbackSection(state) }
         item(key = "shapes") { ShapesSection() }
     }
@@ -619,7 +625,7 @@ private fun SidebarSection(state: SampleUiState) {
                 },
                 footer = {
                     AetherText(
-                        text = "v0.12.1 · 预览",
+                        text = "v0.13.0 · 预览",
                         style = typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
@@ -782,6 +788,102 @@ private fun FeedbackSection(state: SampleUiState) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StepperSection(state: SampleUiState) {
+    val typography = AetherTheme.typography
+    val steps = listOf(
+        AetherStep("选择种子", "确定主色"),
+        AetherStep("校准令牌", "尺寸与玻璃"),
+        AetherStep("完成", "导出主题"),
+    )
+    SampleSection(
+        title = "步骤",
+        code = "STEPPER",
+        subtitle = "3 steps / horizontal",
+    ) {
+        AetherStepper(
+            steps = steps,
+            currentStep = state.stepperStep,
+            onStepClick = { state.stepperStep = it },
+            stateDescription = { index ->
+                when {
+                    index < state.stepperStep -> "已完成"
+                    index == state.stepperStep -> "当前步骤"
+                    else -> "未开始"
+                }
+            },
+        )
+        Spacer(Modifier.height(16.dp))
+        AetherText(
+            text = "当前步骤 ${state.stepperStep + 1} / ${steps.size}；点击可跳转。",
+            style = typography.bodySmall,
+            color = AetherTheme.colors.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        AetherStepper(
+            steps = steps,
+            currentStep = state.stepperStep,
+            orientation = AetherStepperOrientation.Vertical,
+            onStepClick = { state.stepperStep = it },
+        )
+    }
+}
+
+@Composable
+private fun SkeletonSection() {
+    val colors = AetherTheme.colors
+    SampleSection(
+        title = "骨架屏",
+        code = "SKELETON",
+        subtitle = "shimmer / static",
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AetherSkeleton(
+                modifier = Modifier.size(48.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                AetherSkeleton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(16.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                AetherSkeleton(
+                    modifier = Modifier
+                        .fillMaxWidth(0.7f)
+                        .height(12.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        AetherSkeleton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp),
+            shape = AetherTheme.shapes.medium,
+        )
+        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
+        AetherSkeleton(
+            modifier = Modifier
+                .fillMaxWidth(0.5f)
+                .height(12.dp),
+            animated = false,
+        )
+        Spacer(Modifier.height(8.dp))
+        AetherText(
+            text = "animated = false 时保持静态，可用于减少动画偏好。",
+            style = AetherTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
     }
 }
 
