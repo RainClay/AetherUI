@@ -100,6 +100,8 @@ class SampleUiState {
     var stepperStep by mutableIntStateOf(1)
     var page by mutableIntStateOf(2)
     var bannerVisible by mutableStateOf(true)
+    var gaugeValue by mutableFloatStateOf(0.62f)
+    var goalValue by mutableIntStateOf(128)
 
     val dimensions: AetherDimensions
         get() = AetherDimensions.Default.copy(
@@ -164,6 +166,8 @@ class SampleUiState {
         stepperStep = 1
         page = 2
         bannerVisible = true
+        gaugeValue = 0.62f
+        goalValue = 128
     }
 }
 

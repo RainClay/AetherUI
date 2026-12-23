@@ -345,7 +345,7 @@ fun AetherSampleApp(
                                 footer = {
                                     if (!state.sidebarCollapsed) {
                                         AetherText(
-                                            text = "v0.14.0 / Jetpack Compose",
+                                            text = "v0.15.0 / Jetpack Compose",
                                             style = AetherTheme.typography.bodySmall,
                                             color = colors.onSurfaceVariant,
                                             modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
@@ -550,7 +550,7 @@ fun AetherSampleApp(
                 }
                 Spacer(Modifier.weight(1f))
                 AetherText(
-                    text = "v0.14.0 / Jetpack Compose",
+                    text = "v0.15.0 / Jetpack Compose",
                     style = AetherTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

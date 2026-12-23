@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/RainClay/AetherUI/actions/workflows/ci.yml/badge.svg)](https://github.com/RainClay/AetherUI/actions/workflows/ci.yml)
 
-一个参考 **WinUI (Fluent)**、**Material Design 3** 与 **Miuix (HyperOS)** 的 Android Jetpack Compose UI 库。v0.14.0 提供 HCT 色阶驱动的主题令牌、20 余个可组合组件，以及一个可直接安装的示例 App。
+一个参考 **WinUI (Fluent)**、**Material Design 3** 与 **Miuix (HyperOS)** 的 Android Jetpack Compose UI 库。v0.15.0 提供 HCT 色阶驱动的主题令牌、20 余个可组合组件，以及一个可直接安装的示例 App。
 
 > 假设：目标平台为 Android 单平台、Kotlin + Jetpack Compose、`minSdk 24`、`compileSdk 37.2`；库本身不依赖 Material 组件，Material 3 只作为设计参考。
 
@@ -109,6 +109,7 @@ aether-ui/
       AetherSkeleton.kt      # 骨架屏占位
       AetherStepper.kt       # 横向/纵向步骤指示
       AetherAdvanced.kt      # Banner / CommandBar / Pagination
+      AetherDynamic.kt       # AnimatedCounter / LiveIndicator / Gauge / Marquee
       AetherSidebar.kt       # 常驻/可折叠侧边栏 + section/item/header
       AetherAvatar.kt        # 圆形头像（图片或首字母）
       AetherSwitch.kt        # Switch / SwitchRow
@@ -170,7 +171,7 @@ dependencies {
 }
 ```
 
-如果要把库发布到 Maven，自行应用 `maven-publish` 并配置 publication 即可；库的 group/version 已设为 `com.aetherui:aether-ui:0.14.0`。
+如果要把库发布到 Maven，自行应用 `maven-publish` 并配置 publication 即可；库的 group/version 已设为 `com.aetherui:aether-ui:0.15.0`。
 
 ### 4.2 最小页面
 
@@ -304,6 +305,7 @@ AetherTheme.contentColor
 | 内容 | `AetherSkeleton` | 加载占位；shimmer 或静态 |
 | 内容 | `AetherStepper` | 步骤指示；横向/纵向、可点击、自定义状态语义 |
 | 高级 | `AetherBanner` / `AetherCommandBar` / `AetherPagination` | 页级提示、批量操作条、分页 |
+| 动态 | `AetherAnimatedCounter` / `AetherLiveIndicator` / `AetherGauge` / `AetherMarquee` | 数值缓动、实时状态点、环形仪表、跑马灯 |
 | 导航 | `AetherNavigationDrawer` + `AetherNavigationDrawerItem` | 模态抽屉；`floating` 浮动面板；scrim、滑入/滑出、48dp 行 |
 | 导航 | `AetherSidebar` / `AetherSidebarHeader` / `AetherSidebarSection` / `AetherSidebarItem` | 常驻侧边栏；宽 264dp、折叠 76dp、宽度 spring 动画；item 44dp |
 | 内容 | `AetherAvatar` | 圆形头像；图片裁切或首字母；40dp 默认 |
@@ -527,7 +529,7 @@ AetherTheme(
 
 | 项 | 版本 / 结果 |
 | --- | --- |
-| 库版本 | 0.14.0 |
+| 库版本 | 0.15.0 |
 | Gradle | 9.9.4 |
 | Android Gradle Plugin | 9.5.3（内置 Kotlin） |
 | Kotlin | 2.5.0 |
@@ -542,7 +544,7 @@ AetherTheme(
 | minSdk | 24 |
 | `:aether-ui:assembleDebug` | 通过 |
 | `:sample:assembleDebug` | 通过，生成 13.0 MB debug APK |
-| `:aether-ui:testDebugUnitTest` | 通过（17 个测试：对比度、明暗表面、7 风格 × 3 档 × 明暗、日期校验/排序/格式化、时间校验/格式化、风格形状/排版预设、compact Tab 布局数学、尺寸令牌、Stepper 数据） |
+| `:aether-ui:testDebugUnitTest` | 通过（19 个测试：对比度、明暗表面、7 风格 × 3 档 × 明暗、日期校验/排序/格式化、时间校验/格式化、风格形状/排版预设、compact Tab 布局数学、尺寸令牌、Stepper 数据、动态数值格式化） |
 | `:sample:testDebugUnitTest` | 通过；x86_64/macOS 上运行 4 个 Robolectric 截图测试，Linux aarch64 自动跳过（native graphics 不支持） |
 | `:aether-ui:lintDebug` | 0 errors（仅剩 wrapper 版本提示） |
 | `:sample:lintDebug` | 0 errors（依赖版本提示） |

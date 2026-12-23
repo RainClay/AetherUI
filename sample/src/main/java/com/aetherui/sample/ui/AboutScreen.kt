@@ -57,7 +57,7 @@ fun AboutScreen(
             SampleSection(
                 title = "AetherUI",
                 code = "COLOPHON",
-                subtitle = "v0.14.0",
+                subtitle = "v0.15.0",
                 contentPadding = PaddingValues(20.dp),
             ) {
                 AetherText(
@@ -91,7 +91,7 @@ fun AboutScreen(
             SampleSection(
                 title = "组件清单",
                 code = "API",
-                subtitle = "aether-ui 0.14.0",
+                subtitle = "aether-ui 0.15.0",
             ) {
                 ComponentGroups.forEachIndexed { index, line ->
                     AetherText(

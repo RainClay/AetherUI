@@ -38,7 +38,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.aetherui.components.AetherAnimatedCounter
 import com.aetherui.components.AetherAvatar
+import com.aetherui.components.AetherGauge
+import com.aetherui.components.AetherLiveIndicator
+import com.aetherui.components.AetherMarquee
 import com.aetherui.components.AetherBanner
 import com.aetherui.components.AetherCommandBar
 import com.aetherui.components.AetherPagination
@@ -105,6 +109,7 @@ fun ComponentsScreen(
         item(key = "stepper") { StepperSection(state) }
         item(key = "skeleton") { SkeletonSection() }
         item(key = "advanced") { AdvancedSection(state) }
+        item(key = "dynamic") { DynamicSection(state) }
         item(key = "feedback") { FeedbackSection(state) }
         item(key = "shapes") { ShapesSection() }
     }
@@ -629,7 +634,7 @@ private fun SidebarSection(state: SampleUiState) {
                 },
                 footer = {
                     AetherText(
-                        text = "v0.14.0 · 预览",
+                        text = "v0.15.0 · 预览",
                         style = typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
@@ -763,6 +768,57 @@ private fun AdvancedSection(state: SampleUiState) {
             )
             AetherText(
                 text = "当前第 ${state.page + 1} 页 / 共 8 页",
+                style = typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DynamicSection(state: SampleUiState) {
+    val colors = AetherTheme.colors
+    val typography = AetherTheme.typography
+    SampleSection(
+        title = "动态",
+        code = "DYNAMIC",
+        subtitle = "counter / gauge / ticker",
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AetherAnimatedCounter(
+                    value = state.goalValue,
+                    style = typography.headlineMedium,
+                    color = colors.primary,
+                    suffix = " dp",
+                    modifier = Modifier.weight(1f),
+                )
+                AetherButton(
+                    text = "+16",
+                    onClick = { state.goalValue += 16 },
+                    variant = AetherButtonVariant.Tonal,
+                )
+                Spacer(Modifier.width(8.dp))
+                AetherButton(
+                    text = "−8",
+                    onClick = { state.goalValue = (state.goalValue - 8).coerceAtLeast(0) },
+                    variant = AetherButtonVariant.Text,
+                )
+            }
+            AetherGauge(
+                progress = state.gaugeValue,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                size = 120.dp,
+            )
+            AetherLiveIndicator(
+                label = "live / 每 1.1s 刷新",
+                color = colors.success,
+            )
+            AetherMarquee(
+                text = "单行跑马灯：用于标题溢出、状态播报或长文本提示，点击按钮可切换内容。",
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
