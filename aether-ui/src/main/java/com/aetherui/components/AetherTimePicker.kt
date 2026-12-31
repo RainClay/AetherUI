@@ -1,3 +1,6 @@
+//Copyright 2026-2027 RainClay
+//SPDX-License-Identifier: Apache-2.0
+
 package com.aetherui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
